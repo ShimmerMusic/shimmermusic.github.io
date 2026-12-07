@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drive Able Passport（ドラパス）｜普通免許の学科試験と教習の予定</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap">
+  <link rel="stylesheet" href="ticket.css?v=bfdbf9bc">
+  <meta name="description" content="普通免許の学科試験アプリ「ドラパス」。クイックテスト・苦手克服・模擬試験と、教習の予定の管理がひとつに。まずは 1 問、解いてみてください。">
+  <link rel="canonical" href="https://shimmerstudio05.com/drapas/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Drive Able Passport（ドラパス）">
+  <meta property="og:title" content="Drive Able Passport（ドラパス）｜普通免許の学科試験と教習の予定">
+  <meta property="og:description" content="普通免許の学科試験アプリ「ドラパス」。クイックテスト・苦手克服・模擬試験と、教習の予定の管理がひとつに。まずは 1 問、解いてみてください。">
+  <meta property="og:url" content="https://shimmerstudio05.com/drapas/">
+  <meta property="og:image" content="https://shimmerstudio05.com/drapas/assets/ogp.jpg">
+  <meta property="og:locale" content="ja_JP">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#12B3AC">
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+</head>
+<body data-page="lp" data-root="">
+  <div id="app"></div>
+  <noscript>
+    <div class="nojs wrap">
+      <p>普通免許の学科試験アプリ「ドラパス」</p>
+      <h1>この問題、解けますか？</h1>
+      <p>トンネル内では、すべての場合において追い越しが禁止されている。</p>
+      <p>答えは ×。車両通行帯のあるトンネル内では追い越しができます。ただし、車両通行帯のないトンネル内では追い越しが禁止されています。「すべての場合」という絶対表現に注意が必要です。</p>
+      <p><a href="https://apps.apple.com/jp/app/id6757224557">App Store で見る</a> ／ <a href="https://play.google.com/store/apps/details?id=com.drivinglicense.app">Google Play で見る</a></p>
+      <p><a href="../index.html">Shimmer Studio</a></p>
+    </div>
+  </noscript>
+  <script src="site.js?v=bfdbf9bc"></script>
+  <script src="copy.js?v=bfdbf9bc"></script>
+  <script src="drapas.js?v=bfdbf9bc"></script>
+  <script>
+(function () {
+  "use strict";
+  if (!window.DRAPAS_COPY || !window.DRAPAS_COPY.lp || !window.DRAPAS) return;
+  var C = window.DRAPAS_COPY, T = C.lp, DEMO = C.demo, D = window.DRAPAS;
+  var esc = D.esc, rich = D.rich;
+  var app = document.getElementById("app");
+  var guide = !!C.flags.guideReady;
+  var answered = false;
+
+  // 券（big は飾りの段つき。mini は小さな券）
+  function ticket(dest, bandHtml, bodyHtml, cls) {
+    return '<div class="ticket-wrap"><div class="ticket' + (cls ? " " + cls : "") + '" data-dest="' + esc(dest) + '">' +
+      '<div class="t-band">' + bandHtml + '</div><div class="t-body">' + bodyHtml + '</div></div></div>';
+  }
+
+  function header() {
+    var h = '<header class="bar" data-sec="bar"><div class="wrap"><a class="logo" href="#top" aria-label="' + esc(T.aria.logo) + '">' + D.logoInner() + '</a>' +
+      '<nav aria-label="' + esc(T.aria.nav) + '">';
+    if (guide) h += '<a class="to-guide" href="' + esc(D.href("guide/index.html")) + '">' + esc(T.nav.guide) + '</a>';
+    h += '<a class="to-get" href="#get"><span class="w">' + esc(T.nav.getW) + '</span>' + esc(T.nav.getMain) + '</a>' +
+      '<a class="to-studio" href="' + esc(D.studioHref()) + '">' + esc(T.nav.studio) + '</a></nav></div></header>';
+    return h;
+  }
+
+  function stampSvg() {
+    return '<svg class="stamp" hidden aria-hidden="true" width="52" height="52" viewBox="0 0 96 96">' +
+      '<circle cx="48" cy="48" r="45" fill="none" stroke="currentColor" stroke-width="3" opacity=".9"/>' +
+      '<circle cx="48" cy="48" r="39" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".9"/>' +
+      '<text x="48" y="48" text-anchor="middle" dominant-baseline="central" fill="currentColor"></text></svg>';
+  }
+
+  function top() {
+    var stores = D.stores();
+    var demoTicket = '<div class="ticket-wrap"><div class="ticket" data-dest="' + esc(DEMO.dest) + '">' +
+      '<div class="t-band"><b>' + esc(DEMO.band) + '</b><small class="cap">' + esc(DEMO.cat) + '</small></div>' +
+      '<div class="t-body"><p class="q" id="demo-q">' + esc(DEMO.text) + '</p>' +
+      '<div class="answers" role="group" aria-labelledby="demo-q">' +
+      '<button class="ans" type="button" data-ans="true">' + esc(T.top.okLabel) + '</button>' +
+      '<button class="ans" type="button" data-ans="false">' + esc(T.top.ngLabel) + '</button></div></div>' +
+      '<div class="t-foot"><i class="bar" aria-hidden="true"></i><span class="serial">' + esc(DEMO.serial) + '</span></div></div>' +
+      stampSvg() + '</div>';
+    var result = '<div class="result" hidden tabindex="-1"><p class="verdict h-card"></p>' +
+      '<p class="exp-label">' + esc(T.top.expLabel) + '</p><p class="exp body">' + esc(DEMO.explanation) + '</p>' +
+      '<p class="after h-card">' + rich(T.top.after) + '</p></div>';
+    var h = '<section id="top" class="stripes" data-sec="top" data-state="idle"><div class="wrap top-grid">' +
+      '<div class="top-text"><p class="lead body">' + esc(T.top.lead) + '</p><h1 class="h-hero">' + rich(T.top.h) + '</h1></div>' +
+      '<div class="top-demo">' + demoTicket + '<p class="vh" id="demo-status" role="status"></p>' + result + '</div>';
+    if (stores.length) h += '<p class="stores">' + stores.map(function (s) { return D.storeLink(s, "short", "store-s"); }).join("") + '</p>';
+    return h + '</div></section>';
+  }
+
+  function route() {
+    var R = T.route;
+    var stops = R.stops.map(function (s) {
+      return '<li>' + ticket(s.dest, '<b>' + esc(s.band) + '</b>', '<p class="body">' + rich(s.body) + '</p>', "mini") + '</li>';
+    }).join("");
+    return '<section id="route" class="reveal" data-sec="route"><div class="wrap">' +
+      ticket("s1", '<b>' + esc(R.band) + '</b>', '<h2 class="h-sec">' + rich(R.h) + '</h2><p class="body">' + rich(R.body) + '</p>') +
+      '<ol class="stops">' + stops + '</ol></div></section>';
+  }
+
+  function shotsBox() {
+    var S = T.study;
+    if (!C.flags.realShots || !S.shots) return "";
+    var lis = S.shots.map(function (x) { return '<li>' + D.shot(x.shot) + '<span class="cap">' + esc(x.cap) + '</span></li>'; }).join("");
+    return '<div class="shots-box"><p class="g-label">' + esc(S.shotsH) + '</p><ul class="shots">' + lis + '</ul></div>';
+  }
+
+  function study() {
+    var S = T.study;
+    var cards = S.cards.map(function (c) {
+      var body = '<h3 class="h-card">' + rich(c.h) + '</h3><p class="body">' + rich(c.body) + '</p>';
+      if (c.id === "weak") body += '<p class="weak-note" hidden></p>';
+      if (guide) body += '<a class="more" href="' + esc(D.href(c.href)) + '" aria-label="' + esc(T.aria.more.split("{name}").join(c.name)) + '">' + esc(S.more) + '</a>';
+      return '<li data-card="' + esc(c.id) + '">' + ticket(c.dest, '<b>' + esc(c.name) + '</b>', body) + '</li>';
+    }).join("");
+    return '<section id="study" class="reveal" data-sec="study"><div class="wrap"><h2 class="h-sec">' + rich(S.h) + '</h2>' +
+      '<ul class="cards">' + cards + '</ul>' + shotsBox() + '</div></section>';
+  }
+
+  function trust() {
+    var cards = T.trust.cards.map(function (c) {
+      var body = '<h2 class="h-sec">' + rich(c.h) + '</h2><p class="body">' + rich(c.body) + '</p>';
+      if (guide && c.dest === "fn") body += '<a class="more" href="' + esc(D.href(T.trust.priceLink.href)) + '" aria-label="' + esc(T.aria.price) + '">' + esc(T.trust.priceLink.text) + '</a>';
+      return '<li>' + ticket(c.dest, '<b>' + esc(c.band) + '</b>', body) + '</li>';
+    }).join("");
+    return '<section id="trust" class="reveal" data-sec="trust"><div class="wrap"><ul class="cards two">' + cards + '</ul></div></section>';
+  }
+
+  function get() {
+    var G = T.get, stores = D.stores(), mail = D.email(), priv = D.privacyHref();
+    var h = '<section id="get" class="stripes reveal" data-sec="get"><div class="wrap"><h2 class="h-sec">' + rich(G.h) + '</h2>';
+    if (stores.length) h += '<p class="store-btns">' + stores.map(function (s) { return D.storeLink(s, "long", "btn ink"); }).join("") + '</p>';
+    if (guide) h += '<p><a class="to-guide2" href="' + esc(D.href(G.guideLink.href)) + '">' + esc(G.guideLink.text) + '</a></p>';
+    h += '<div class="support"><h3 class="h-card">' + esc(G.support.h) + '</h3><ul>';
+    if (mail) h += '<li><a href="mailto:' + esc(mail) + '">' + esc(G.support.mail) + '</a></li>';
+    h += '<li><a href="' + esc(G.support.x.href) + '" target="_blank" rel="noopener" aria-label="' + esc(T.aria.x) + '">' + esc(G.support.x.text) + '</a></li>';
+    if (priv) h += '<li><a href="' + esc(priv) + '" target="_blank" rel="noopener" aria-label="' + esc(T.aria.privacy) + '">' + esc(G.support.privacy) + '</a></li>';
+    return h + '</ul></div></div></section>';
+  }
+
+  app.innerHTML = D.enNotice() + header() +
+    '<main>' + top() + route() + study() + trust() + get() + '</main>' +
+    '<footer class="foot" data-sec="foot"><div class="wrap">' + D.foot() + '</div></footer>';
+
+  D.headIcon();
+
+  // ── 主役のデモ（答える前 idle → 正解 correct／不正解 wrong。1 回だけ） ──
+  var section = document.getElementById("top");
+  var buttons = section.querySelectorAll("button.ans");
+  var result = section.querySelector(".result");
+  var stamp = section.querySelector("svg.stamp");
+  var wrapT = section.querySelector(".ticket-wrap");
+  var status = document.getElementById("demo-status");
+
+  function answer(btn) {
+    if (answered) return;
+    answered = true;
+    var right = String(DEMO.answer), pressed = btn.getAttribute("data-ans");
+    var correct = pressed === right;
+    section.setAttribute("data-state", correct ? "correct" : "wrong");
+    var i;
+    for (i = 0; i < buttons.length; i++) {
+      buttons[i].disabled = true;
+      if (buttons[i].getAttribute("data-ans") === right) buttons[i].classList.add("is-right");
+      else if (buttons[i] === btn) buttons[i].classList.add("is-wrong");
+    }
+    btn.setAttribute("aria-pressed", "true");
+    result.removeAttribute("hidden");
+    var verdict = result.querySelector(".verdict");
+    verdict.textContent = correct ? T.top.verdictOk : T.top.verdictNg;
+    verdict.classList.add(correct ? "ok" : "ng");
+    stamp.removeAttribute("hidden");
+    stamp.setAttribute("class", "stamp " + (correct ? "ok" : "ng"));
+    stamp.querySelector("text").textContent = correct ? T.stamp.ok : T.stamp.ng;
+    status.textContent = correct ? T.aria.demoStatus.ok : T.aria.demoStatus.ng;
+    if (!correct) {
+      wrapT.classList.add("flash");
+      var note = document.querySelector("#study .weak-note");
+      if (note) { note.textContent = T.study.weakNote; note.removeAttribute("hidden"); }
+    }
+    D.fitPhrases(app);
+    if (result.focus) result.focus({ preventScroll: true });
+  }
+  for (var b = 0; b < buttons.length; b++) {
+    buttons[b].addEventListener("click", (function (btn) { return function () { answer(btn); }; })(buttons[b]));
+  }
+
+  // ── 文節の折り返しと、区画の出方 ──
+  D.fitPhrases(app);
+  D.lightbox();
+  D.reveal(app);
+  var timer = null;
+  window.addEventListener("resize", function () {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () { D.fitPhrases(app); }, 120);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { D.fitPhrases(app); });
+})();
+  </script>
+</body>
+</html>
