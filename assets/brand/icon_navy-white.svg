@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1288 1288" role="img" aria-labelledby="ss-logo-title">
+<title id="ss-logo-title">Shimmer Studio</title>
+<g id="ss-mark" fill="#12172D">
+<path id="ss-mark-shape" d="M 295 0 L 993 0 C 1155.93 0 1288 132.07 1288 295 L 1288 993 C 1288 1155.93 1155.93 1288 993 1288 L 295 1288 C 132.07 1288 0 1155.93 0 993 L 0 295 C 0 132.07 132.07 0 295 0 Z"/>
+</g>
+<g id="ss-sparkle" fill="#FFFFFF">
+<path id="ss-mark-sparkle" d="M 644 228 C 668.25 491.45 796.55 619.75 1060 644 C 796.55 668.25 668.25 796.55 644 1060 C 619.75 796.55 491.45 668.25 228 644 C 491.45 619.75 619.75 491.45 644 228 Z"/>
+</g>
+</svg>
