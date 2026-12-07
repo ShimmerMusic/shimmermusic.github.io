@@ -130,7 +130,8 @@
 
   function foot() {
     var t = lp();
-    return '<p><a class="foot-link" href="' + esc(studioHref()) + '">' + esc((t.foot || {}).copyright) + '</a></p>';
+    var f = t.foot || {};
+    return (f.official ? '<p>' + esc(f.official) + '</p>' : '') + '<p><a class="foot-link" href="' + esc(studioHref()) + '">' + esc(f.copyright) + '</a></p>';
   }
 
   // ── ガイド（DLP-2b）。copy.js の guide と body[data-page] から描く ──

@@ -31,7 +31,7 @@ window.DRAPAS_COPY = {
   },
   ui: { enlarge: "大きく見る", close: "閉じる" },
   lp: {
-    nav: { logo: "Drive Able Passport", guide: "使い方", getW: "アプリを", getMain: "入れる", studio: "Shimmer Studio" },
+    nav: { logo: "ドラパス", guide: "使い方", getW: "アプリを", getMain: "入れる", studio: "Shimmer Studio" },
     top: {
       lead: "普通免許の学科試験アプリ「ドラパス」",
       h: "この問題、\n解けますか？",
@@ -94,10 +94,10 @@ window.DRAPAS_COPY = {
         privacy: "プライバシーポリシー"
       }
     },
-    foot: { copyright: "© 2026 Shimmer Studio" },
+    foot: { official: "正式名: Drive Able Passport", copyright: "© 2026 Shimmer Studio" },
     aria: {
       storeNewTab: "ドラパス：{label}（新しいタブで開きます）",
-      logo: "Drive Able Passport（ドラパス）ページの先頭へ",
+      logo: "ドラパス（Drive Able Passport）ページの先頭へ",
       x: "最新情報は X で（新しいタブで開きます）",
       privacy: "プライバシーポリシー（新しいタブで開きます）",
       more: "{name}の使い方",
@@ -112,7 +112,7 @@ window.DRAPAS_COPY = {
     nav: {
       aria: "使い方のページ",
       barAria: "サイトの移動",
-      logoAria: "Drive Able Passport（ドラパス）の紹介へ",
+      logoAria: "ドラパス（Drive Able Passport）の紹介へ",
       pagerAria: "前と次のページ",
       prevTpl: "← 前へ：{label}",
       nextTpl: "次へ：{label} →",
