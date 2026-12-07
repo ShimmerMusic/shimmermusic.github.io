@@ -175,6 +175,7 @@ window.SITE = {
    },
    "art": "assets/tile_drapas.jpg",
    "links": {
+    "lp": "drapas/",
     "stores": [
      {
       "id": "ios",
