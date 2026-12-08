@@ -86,7 +86,7 @@ window.DRAPAS_COPY = {
     },
     get: {
       h: "今日の {quickCount} 問から、\nはじめましょう。",
-      guideLink: { text: "くわしい使い方", href: "guide/index.html" },
+      guideLink: { text: "くわしい使い方", href: "guide/index.html#cards" },
       support: {
         h: "サポート",
         mail: "メールを送る",
@@ -147,7 +147,8 @@ window.DRAPAS_COPY = {
         ],
         tail: "ここまでで、5 分ほど。｜通学の電車、教習の待ち時間など、｜開く時を 1 つ決めておくと続きます。",
         stampLine: "最初の 1 問に答えると、スタンプ帳に 1 つ目のスタンプが押されます。",
-        tocH: "くわしい使い方"
+        tocH: "くわしい使い方",
+        tocLead: "知りたい機能から読めます。"
       },
       study: {
         h: "学科の勉強",

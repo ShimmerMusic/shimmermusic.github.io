@@ -31,7 +31,7 @@ section[id] { scroll-margin-top: 72px }
 .h-hero { font-size: 40px; line-height: 48px; font-weight: 900 }
 .h-sec { font-size: 28px; line-height: 36px; font-weight: 900 }
 .h-card { font-size: 18px; line-height: 24px; font-weight: 900 }
-.t-band b { font-size: 18px; line-height: 24px; font-weight: 900; white-space: nowrap }
+.t-band b, .t-band a.gcard-page { font-size: 18px; line-height: 24px; font-weight: 900; white-space: nowrap }
 .q { font-size: 18px; line-height: 31px; font-weight: 700 }
 .body { font-size: 15px; line-height: 26px; font-weight: 500 }
 .cap { font-size: 12px; line-height: 18px; font-weight: 600 }
@@ -249,18 +249,14 @@ ul.big li span { color: var(--ink2) }
 ul.big li b { font-size: 18px; line-height: 24px; font-weight: 900 }
 
 section[data-sec="start"] { padding: 16px 0 }
-section[data-sec="cards"] { padding: 24px 0 0 }
 ol.start-steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px }
 ol.start-steps > li { display: flex; scroll-margin-top: 72px }
 p.tail { margin-top: 16px }
 p.stamp-line { margin-top: 8px }
-section[data-sec="cards"] h2.h-sec { margin-bottom: 16px }
 ul.guide-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px }
 ul.guide-cards > li { display: flex }
-a.gcard { display: block; flex: 1; text-decoration: none }
-a.gcard:focus-visible { outline-color: #16162A }
 ol.start-steps > li, ul.guide-cards > li, ul.cards > li, ol.stops > li { min-width: 0 }
-ol.start-steps > li > .ticket-wrap, ul.guide-cards > li > a.gcard { min-width: 0; width: 100% }
+ol.start-steps > li > .ticket-wrap, ul.guide-cards > li > .ticket-wrap { min-width: 0; width: 100% }
 @media (min-width: 900px) {
   ol.start-steps { grid-template-columns: repeat(3, minmax(0, 1fr)) }
   ul.guide-cards { grid-template-columns: repeat(2, minmax(0, 1fr)) }
@@ -298,7 +294,12 @@ a.next-card:focus-visible { outline: 3px solid #16162A; outline-offset: 3px }
 @media (hover: hover) { a.next-card:hover { transform: translateY(-2px) } }
 @media (prefers-reduced-motion: no-preference) { a.next-card { transition: transform .15s ease } }
 a.pager-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-size: 14px; line-height: 22px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px }
-section[data-sec="cards"] h2.h-card { margin-bottom: 12px }
+section[data-sec="cards"] { padding: 40px 0 0 }
+section[data-sec="cards"] h2.h-sec { margin-bottom: 4px }
+p.toc-lead { margin-bottom: 16px; color: var(--ink2) }
+a.gcard-page { color: inherit; text-decoration: underline; text-underline-offset: 4px }
+ul.gcard-items { display: flex; flex-wrap: wrap; gap: 4px 16px }
+ul.gcard-items a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-size: 15px; line-height: 22px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px }
 .next-card .nc-t, .next-card .nc-b { overflow-wrap: anywhere }
 .g-end h2.h-card { margin-top: 24px }
 .g-end > .wrap > h2.h-card:first-child { margin-top: 0 }

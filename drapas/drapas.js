@@ -226,6 +226,15 @@
 
   function shown(it, flags) { return !it.flag || !!flags[it.flag]; }
 
+  // ページの目次（ページ冒頭の toc と start の一覧で共用）
+  function pageToc(p, page, flags) {
+    var t = [];
+    if (page === "plan" && p.table) t.push({ id: p.table.id, name: p.table.name });
+    if (page === "faq") t.push({ id: "faq", name: p.faqH });
+    (p.items || []).filter(function (it) { return shown(it, flags); }).forEach(function (it) { t.push({ id: it.id, name: it.name }); });
+    return t;
+  }
+
   function renderGuide(app) {
     var C = window.DRAPAS_COPY, G = C && C.guide, page = guidePage();
     if (!app || !G || !G.pages || !G.nav || !G.pages[page]) return;
@@ -258,14 +267,19 @@
       }).join("") + '</ol><p class="tail body">' + rich(p.tail) + '</p>' +
         (flags.stampBook ? '<p class="stamp-line body">' + rich(p.stampLine) + '</p>' : "") + '</div></section>';
       main += '<section class="g-next" data-sec="next"><div class="wrap">' + pg + '</div></section>';
-      main += '<section data-sec="cards"><div class="wrap"><h2 class="h-card">' + rich(p.tocH) + '</h2><ul class="guide-cards">' +
+      main += '<section data-sec="cards" id="cards"><div class="wrap"><h2 class="h-sec">' + rich(p.tocH) + '</h2><p class="toc-lead body">' + esc(fill(p.tocLead)) + '</p><ul class="guide-cards">' +
         pages.filter(function (x) { return x.page !== "start"; }).map(function (x) {
-          return '<li><a class="gcard" href="' + esc(href(x.href)) + '">' + gTicket(x.dest, '<b>' + esc(fill(x.label)) + '</b>', '<p class="body">' + esc(fill(x.blurb)) + '</p>', "mini") + '</a></li>';
+          var pp = G.pages[x.page], base = href(x.href);
+          return '<li>' + gTicket(x.dest, '<a class="gcard-page" href="' + esc(base) + '">' + esc(fill(x.label)) + '</a>',
+            '<ul class="gcard-items">' + pageToc(pp, x.page, flags).map(function (t) {
+              return '<li><a href="' + esc(base + "#" + t.id) + '">' + esc(fill(t.name)) + '</a></li>';
+            }).join("") + '</ul>', "mini gcard") + '</li>';
         }).join("") + '</ul></div></section>';
     } else {
-      if (page === "plan" && p.table) { toc.push({ id: p.table.id, name: p.table.name }); main += gTable(p.table, dest); }
-      if (page === "faq") { toc.push({ id: "faq", name: p.faqH }); main += gFaq(p, dest); }
-      items.forEach(function (it) { toc.push({ id: it.id, name: it.name }); main += gItem(it, dest, G); });
+      toc = pageToc(p, page, flags);
+      if (page === "plan" && p.table) main += gTable(p.table, dest);
+      if (page === "faq") main += gFaq(p, dest);
+      items.forEach(function (it) { main += gItem(it, dest, G); });
     }
 
     var head = '<section class="g-head" data-sec="head"><div class="wrap"><p class="g-kicker cap">' + esc(G.kicker) + '</p><h1 class="h-sec">' + rich(p.h) + '</h1><p class="body">' + rich(p.lead) + '</p>';
