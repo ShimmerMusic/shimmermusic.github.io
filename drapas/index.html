@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap">
-  <link rel="stylesheet" href="ticket.css?v=011c149b">
+  <link rel="stylesheet" href="ticket.css?v=5ac9478d">
   <meta name="description" content="普通免許の学科試験アプリ「ドラパス」。クイックテスト・苦手克服・模擬試験と、教習の予定の管理がひとつに。まずは 1 問、解いてみてください。">
   <link rel="canonical" href="https://shimmerstudio05.com/drapas/">
   <meta property="og:type" content="website">
@@ -34,9 +34,10 @@
       <p><a href="../index.html">Shimmer Studio</a></p>
     </div>
   </noscript>
-  <script src="site.js?v=011c149b"></script>
-  <script src="copy.js?v=011c149b"></script>
-  <script src="drapas.js?v=011c149b"></script>
+  <script src="site.js?v=5ac9478d"></script>
+  <script src="news.js?v=5ac9478d"></script>
+  <script src="copy.js?v=5ac9478d"></script>
+  <script src="drapas.js?v=5ac9478d"></script>
   <script>
 (function () {
   "use strict";
@@ -127,9 +128,48 @@
     return '<section id="trust" class="reveal" data-sec="trust"><div class="wrap"><ul class="cards two">' + cards + '</ul></div></section>';
   }
 
+  // ── お知らせ（WEB-N2）: 「今日の 10 問から」の見出しの手前の小さなブロック（区画は増やさない）。3 件まで・字だけ。
+  // 最初は控え（site.js の news）で同期に描く。0 件ならブロックごと出さない（最初の描画で決める）。読み込みの後は ul だけ差し替える
+  var NEWS_MAX = 3;
+  function newsOnly(list) { return list.filter(function (r) { return r.work === "drapas"; }).slice(0, NEWS_MAX); }
+  var siteNews = (window.SITE && window.SITE.news) || [];
+  var newsList = window.NEWS ? newsOnly(window.NEWS.merge({}, siteNews, ["drapas"])) : [];
+  var newsShow = newsList.length > 0;
+  function newsItems() {
+    return newsList.map(function (r) {
+      return '<li><time datetime="' + esc(r.date) + '">' + esc(r.date.split("-").join(".")) + '</time><span class="body">' + rich(r.ja) + '</span></li>';
+    }).join("");
+  }
+  function loadNews() {
+    var done = function () { app.setAttribute("data-news", "done"); };
+    if (!window.NEWS) { done(); return; }
+    window.NEWS.load([{ work: "drapas", url: "news.json" }]).then(function (got) {
+      newsList = newsOnly(window.NEWS.merge(got, siteNews, ["drapas"]));
+      renewNews();
+    }).then(done, done);
+  }
+  // 読み込みの後の差し替え: 同じ中身なら入れ替えない。フォーカスが ul の中にある間は外れるまで待つ。0 件になったらブロックを隠す
+  var newsHtml = "";
+  function renewNews() {
+    var box = app.querySelector('[data-role="news"]');
+    if (!box) return;
+    var ul = box.querySelector("ul");
+    var html = newsItems();
+    if (html === newsHtml && !box.hidden) return;
+    if (ul.contains(document.activeElement)) {
+      ul.addEventListener("focusout", function once() { ul.removeEventListener("focusout", once); setTimeout(renewNews, 0); });
+      return;
+    }
+    newsHtml = html;
+    box.hidden = !newsList.length;
+    if (newsList.length) { ul.innerHTML = html; D.fitPhrases(app); }
+  }
+
   function get() {
     var G = T.get, stores = D.stores(), mail = D.email(), priv = D.privacyHref();
-    var h = '<section id="get" class="stripes reveal" data-sec="get"><div class="wrap"><h2 class="h-sec">' + rich(G.h) + '</h2>';
+    var h = '<section id="get" class="stripes reveal" data-sec="get"><div class="wrap">';
+    if (newsShow) h += '<div class="news-mini" data-role="news" role="group" aria-labelledby="h-news"><h3 class="h-card" id="h-news">' + esc(T.news.h) + '</h3><ul>' + (newsHtml = newsItems()) + '</ul></div>';
+    h += '<h2 class="h-sec">' + rich(G.h) + '</h2>';
     if (stores.length) h += '<p class="store-btns">' + stores.map(function (s) { return D.storeLink(s, "long", "btn ink"); }).join("") + '</p>';
     if (guide) h += '<p><a class="to-guide2" href="' + esc(D.href(G.guideLink.href)) + '">' + esc(G.guideLink.text) + '</a></p>';
     h += '<div class="support"><h3 class="h-card">' + esc(G.support.h) + '</h3><ul>';
@@ -190,6 +230,7 @@
   D.fitPhrases(app);
   D.lightbox();
   D.reveal(app);
+  loadNews();
   var timer = null;
   window.addEventListener("resize", function () {
     if (timer) clearTimeout(timer);

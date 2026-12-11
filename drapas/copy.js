@@ -84,6 +84,8 @@ window.DRAPAS_COPY = {
       ],
       priceLink: { text: "くわしく", href: "guide/plan/index.html" }
     },
+    // 作品のお知らせの小さなブロックの見出し（WEB-N2。「今日の問から」の手前。中身は R/news/drapas.json）
+    news: { h: "お知らせ" },
     get: {
       h: "今日の {quickCount} 問から、\nはじめましょう。",
       guideLink: { text: "くわしい使い方", href: "guide/index.html#cards" },
