@@ -314,6 +314,12 @@ window.SITE = {
  ],
  "news": [
   {
+   "date": "2026-12-11",
+   "work": "drapas",
+   "en": "Drive Able Passport 2.0.0 is out (Japan)",
+   "ja": "ドラパス 2.0.0 を｜公開しました"
+  },
+  {
    "date": "2026-12-01",
    "work": "rrd",
    "en": "Ring Ring Doll — getting ready for CrazyGames",
