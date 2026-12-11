@@ -517,7 +517,8 @@ html[lang="ja"] .lead { font-style: normal; font-weight: 300; letter-spacing: .1
 <noscript><div style="position: relative; z-index: 2; padding: 24px 16px;"><h1>Shimmer Studio</h1><p>アプリの不具合・ご要望、ビジネス・取材のご連絡など、<br>お気軽にどうぞ。</p><p>Bug reports, requests, business or press inquiries — feel free to get in touch.</p><p><a style="text-decoration: underline;" href="mailto:welcome@shimmerstudio05.com">welcome@shimmerstudio05.com</a></p><p><a style="text-decoration: underline;" href="/privacy-policy/">プライバシーポリシー（ドラパス） / Privacy Policy (Drive Able Passport)</a></p><p>© 2026 Shimmer Studio</p></div></noscript>
 <div class="page" id="app"></div>
 
-<script src="data.js?v=7e442340"></script>
+<script src="data.js?v=9c3b6c80"></script>
+<script src="news.js?v=7ae1ef69"></script>
 <script>
 (function () {
   "use strict";
@@ -707,6 +708,52 @@ html[lang="ja"] .lead { font-style: normal; font-weight: 300; letter-spacing: .1
   }
   var lang = initialLang();
 
+  // ── お知らせ: まとめた結果は newsList に持つ（最初は data.js の控えで同期に描き、読み込みの後に renewNews で ul だけ差し替える）。先頭 NEWS_MAX 件 ──
+  var NEWS_MAX = 5;
+  var worksOrder = (S.works || []).map(function (w) { return w.id; });
+  var newsList = window.NEWS ? window.NEWS.merge({}, S.news || [], worksOrder) : (S.news || []).slice();
+  function newsRowsHtml(works) {
+    var L = function (o) { return o ? (o[lang] != null ? o[lang] : o.en) : ""; };
+    var extAttr = function (href) { return isExt(href) ? ' target="_blank" rel="noopener"' : ""; };
+    var NEWTAB = L(S.ui.newTab) || "(opens in a new tab)";
+    var extMark = function (href) { return isExt(href) ? '<span class="ext" aria-hidden="true">↗</span><span class="sr">' + esc(NEWTAB) + '</span>' : ""; };
+    var soonIds = works.filter(function (w) { return phaseOf(w) === "soon"; }).map(function (w) { return w.id; });
+    var h = "";
+    newsList.filter(function (n) { return !(n.work && soonIds.indexOf(n.work) >= 0); }).slice(0, NEWS_MAX).forEach(function (n) {   // soon の作品のお知らせは出さない
+      // その作品の行き先へ（札と同じ行き先・同じ新しいタブの決まり）。行き先が無ければ文字だけ
+      var nw = n.work ? works.filter(function (x) { return x.id === n.work; })[0] : null;
+      var nh = nw ? withLang(mainHref(nw, lang), lang) : null;
+      var row = '<span class="date">' + esc(fmtDate(n.date, lang)) + '</span><span>' + rich(L(n), lang) + '</span>';
+      if (nh) h += '<li><a href="' + esc(nh) + '"' + extAttr(nh) + '>' + row + CHEV + extMark(nh) + '</a></li>';
+      else h += '<li><div class="nrow">' + row + '</div></li>';
+    });
+    return h;
+  }
+  // 読み込みの後の差し替え: 同じ中身なら入れ替えない（要素・フォーカスを保つ）。フォーカスが ul の中にある間は、外れるまで待つ
+  var newsHtml = "";
+  function renewNews() {
+    var ul = app.querySelector("ul.news");
+    if (!ul) return;
+    var html = newsRowsHtml(S.works || []);
+    if (html === newsHtml) return;
+    if (ul.contains(document.activeElement)) {
+      ul.addEventListener("focusout", function once() { ul.removeEventListener("focusout", once); setTimeout(renewNews, 0); });
+      return;
+    }
+    newsHtml = html;
+    ul.innerHTML = html;
+    fitPhrases();
+  }
+  // 開いた時に、作品ごとの news.json を読んでまとめ直す（読めない作品は控え）。終わったら #app に data-news="done"
+  function loadNews() {
+    var feeds = S.newsFeeds;
+    if (!window.NEWS || !feeds || !feeds.length) { app.setAttribute("data-news", "done"); return; }
+    window.NEWS.load(feeds).then(function (got) {
+      newsList = window.NEWS.merge(got, S.news || [], worksOrder);
+      renewNews();
+    }).then(function () { app.setAttribute("data-news", "done"); }, function () { app.setAttribute("data-news", "done"); });
+  }
+
   function render() {
     var L = function (o) { return o ? (o[lang] != null ? o[lang] : o.en) : ""; };
     var works = S.works || [];
@@ -802,18 +849,7 @@ html[lang="ja"] .lead { font-style: normal; font-weight: 300; letter-spacing: .1
     // 情報の箱
     var navLabel = function (id) { var n = (S.nav || []).filter(function (x) { return x.id === id; })[0]; return n ? L(n) : id; };
     h += '<div class="info">';
-    h += '<section class="box" id="news"><h2>' + esc(navLabel("news")) + '</h2><ul class="news">';
-    var soonIds = works.filter(function (w) { return phaseOf(w) === "soon"; }).map(function (w) { return w.id; });
-    (S.news || []).forEach(function (n) {
-      if (n.work && soonIds.indexOf(n.work) >= 0) return;   // soon の作品のお知らせは出さない
-      // その作品の行き先へ（札と同じ行き先・同じ新しいタブの決まり）。行き先が無ければ文字だけ
-      var nw = n.work ? works.filter(function (x) { return x.id === n.work; })[0] : null;
-      var nh = nw ? withLang(mainHref(nw, lang), lang) : null;
-      var row = '<span class="date">' + esc(fmtDate(n.date, lang)) + '</span><span>' + rich(L(n), lang) + '</span>';
-      if (nh) h += '<li><a href="' + esc(nh) + '"' + extAttr(nh) + '>' + row + CHEV + extMark(nh) + '</a></li>';
-      else h += '<li><div class="nrow">' + row + '</div></li>';
-    });
-    h += '</ul>';
+    h += '<section class="box" id="news"><h2>' + esc(navLabel("news")) + '</h2><ul class="news">' + (newsHtml = newsRowsHtml(works)) + '</ul>';
     var pNews = S.pages && S.pages.news ? withLang(hrefOf(S.pages.news, lang), lang) : null;
     if (pNews) h += '<a class="more" href="' + esc(pNews) + '"' + extAttr(pNews) + '>' + esc(L(S.ui.viewAllNews)) + CHEV + extMark(pNews) + '</a>';
     h += '</section>';
@@ -878,6 +914,7 @@ html[lang="ja"] .lead { font-style: normal; font-weight: 300; letter-spacing: .1
   });
 
   render();
+  loadNews();
   // 書体の読み込み・幅の変化のあとに、文節の守りをやり直す
   var fitTimer = 0;
   window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitPhrases, 120); });

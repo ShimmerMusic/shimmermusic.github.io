@@ -130,7 +130,7 @@ window.SITE = {
   "copyright": "© 2026 Shimmer Studio"
  },
  "pages": {
-  "news": null,
+  "news": "news/",
   "about": null
  },
  "social": [
@@ -312,24 +312,34 @@ window.SITE = {
    }
   }
  ],
+ "newsFeeds": [
+  {
+   "work": "drapas",
+   "url": "drapas/news.json"
+  },
+  {
+   "work": "rrd",
+   "url": "rrd/news.json"
+  }
+ ],
  "news": [
   {
    "date": "2026-12-11",
    "work": "drapas",
-   "en": "Drive Able Passport 2.0.0 is out (Japan)",
-   "ja": "ドラパス 2.0.0 を｜公開しました"
+   "ja": "ドラパス 2.0.0 を｜公開しました",
+   "en": "Drive Able Passport 2.0.0 is out (Japan)"
   },
   {
    "date": "2026-12-01",
    "work": "rrd",
-   "en": "Ring Ring Doll — getting ready for CrazyGames",
-   "ja": "Ring Ring Doll、｜CrazyGames での｜公開を準備中"
+   "ja": "Ring Ring Doll、｜CrazyGames での｜公開を準備中",
+   "en": "Ring Ring Doll — getting ready for CrazyGames"
   },
   {
    "date": "2026-01-30",
    "work": "drapas",
-   "en": "Drive Able Passport 1.1.14 is out (Japan)",
-   "ja": "ドラパス 1.1.14 を｜公開しました"
+   "ja": "ドラパス 1.1.14 を｜公開しました",
+   "en": "Drive Able Passport 1.1.14 is out (Japan)"
   }
  ],
  "about": {

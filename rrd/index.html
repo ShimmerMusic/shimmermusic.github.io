@@ -247,6 +247,13 @@ a.subbtn:hover, a.subbtn:focus-visible, button.subbtn:hover, button.subbtn:focus
 .end > .e-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .end > .e-dim { position: absolute; inset: 0; background: linear-gradient(rgba(11, 10, 12, .55), rgba(11, 10, 12, .8)); }
 .e-in { position: relative; max-width: 44em; margin: 0 auto; }
+
+.news-mini { max-width: 30em; margin: 0 auto 44px; padding: 14px 18px 8px; text-align: left; background: rgba(11, 10, 12, .5); border: 1px solid rgba(201, 164, 92, .4); border-radius: 8px; }
+.news-mini h3 { margin: 0 0 6px; font-family: var(--mincho); font-weight: 500; font-size: 16px; letter-spacing: .1em; color: var(--gold-light); }
+.news-mini ul { list-style: none; margin: 0; padding: 0; }
+.news-mini li { display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 7px 0; font-size: 15px; line-height: 1.6; color: var(--washi); }
+.news-mini li + li { border-top: 1px solid rgba(201, 164, 92, .25); }
+.news-mini time { flex: none; color: var(--washi-dim); white-space: nowrap; }
 .e-say { margin: 0; font-family: var(--mincho); font-weight: 700; font-size: clamp(24px, 3.2vw, 40px); line-height: 1.5; color: var(--washi); }
 .e-tone { margin: 22px auto 0; font-size: 17px; color: var(--washi); }
 .e-soon { margin: 34px 0 0; }
@@ -343,8 +350,9 @@ html.lb-open, body.lb-open { overflow: hidden; }
 <dialog class="lb"><div class="lb-in"><button type="button" class="subbtn lb-x" data-role="lb-close">Close</button><div class="lb-body"></div></div></dialog>
 <noscript><div class="nos"><h1>Ring Ring Doll</h1><p>Hello? It's Ohina. I'm right behind you…</p><p>もしもし、わたし、Ohina。いま、あなたの後ろにいるの…</p><p><a href="../index.html">← Shimmer Studio</a></p></div></noscript>
 
-<script src="../data.js?v=7e442340"></script>
-<script src="copy.js?v=4264c72b"></script>
+<script src="../data.js?v=9c3b6c80"></script>
+<script src="../news.js?v=7ae1ef69"></script>
+<script src="copy.js?v=d44ab7d5"></script>
 <script>
 (function () {
   "use strict";
@@ -582,8 +590,49 @@ html.lb-open, body.lb-open { overflow: hidden; }
     s += '</div><h3 class="f-h tx">' + h(T(C.wonders.h)) + '</h3><p class="f-b tx">' + marked(T(C.wonders.b), lang) + "</p></li>";
     return s + "</ul></section>";
   }
+  // ── お知らせ（WEB-N2）: 最初は data.js の控えで同期に描く。0 件ならブロックごと出さない（最初の描画で決める）。読み込みの後は ul だけ差し替える ──
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var NEWS_MAX = 3;
+  function newsOnly(list) { return list.filter(function (r) { return r.work === "rrd"; }).slice(0, NEWS_MAX); }
+  var newsList = (window.NEWS && S) ? newsOnly(window.NEWS.merge({}, S.news || [], ["rrd"])) : [];
+  var newsShow = newsList.length > 0;
+  function fmtDate(d) {
+    var p = String(d).split("-");
+    if (p.length !== 3) return d;
+    return lang === "ja" ? p[0] + "." + p[1] + "." + p[2] : MONTHS[+p[1] - 1] + " " + (+p[2]) + ", " + p[0];
+  }
+  function newsItems() {
+    return newsList.map(function (r) {
+      return '<li><time datetime="' + h(r.date) + '">' + h(fmtDate(r.date)) + '</time><span class="tx">' + marked(T(r), lang) + "</span></li>";
+    }).join("");
+  }
+  function loadNews() {
+    var done = function () { app.setAttribute("data-news", "done"); };
+    if (!window.NEWS) { done(); return; }
+    window.NEWS.load([{ work: "rrd", url: "news.json" }]).then(function (got) {
+      newsList = newsOnly(window.NEWS.merge(got, S ? S.news || [] : [], ["rrd"]));
+      renewNews();
+    }).then(done, done);
+  }
+  // 読み込みの後の差し替え: 同じ中身なら入れ替えない。フォーカスが ul の中にある間は外れるまで待つ。0 件になったらブロックを隠す
+  var newsHtml = "";
+  function renewNews() {
+    var box = app.querySelector('[data-role="news"]');
+    if (!box) return;
+    var ul = box.querySelector("ul");
+    var html = newsItems();
+    if (html === newsHtml && !box.hidden) return;
+    if (ul.contains(document.activeElement)) {
+      ul.addEventListener("focusout", function once() { ul.removeEventListener("focusout", once); setTimeout(renewNews, 0); });
+      return;
+    }
+    newsHtml = html;
+    box.hidden = !newsList.length;
+    if (newsList.length) { ul.innerHTML = html; fitPhrases(); }
+  }
   function endSec(store) {
     var s = '<section class="end" data-sec="end" aria-labelledby="h-end">' + img("assets/bg/still_mid.jpg", 1456, 819, "e-bg", LAZY) + '<div class="e-dim"></div><div class="e-in">';
+    if (newsShow && newsList.length) s += '<div class="news-mini" data-role="news" role="group" aria-labelledby="h-news"><h3 id="h-news">' + h(T(C.news.h)) + '</h3><ul>' + (newsHtml = newsItems()) + "</ul></div>";
     s += '<h2 class="e-say tx" id="h-end">' + marked(T(C.end.say), lang) + "</h2>";
     s += '<p class="e-tone tx">' + marked(T(C.end.tone), lang) + "</p>";
     s += '<p class="e-soon">' + (store ? storeLink(store, ' data-role="store-end"') : '<span data-role="soon-end">' + h(flat(T(C.hero.soon))) + "</span>") + "</p>";
@@ -789,6 +838,7 @@ html.lb-open, body.lb-open { overflow: hidden; }
   });
 
   render();
+  loadNews();
   var waitFit = 0;
   window.addEventListener("resize", function () { clearTimeout(waitFit); waitFit = setTimeout(fitPhrases, 120); });
   try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPhrases); } catch (e) {}

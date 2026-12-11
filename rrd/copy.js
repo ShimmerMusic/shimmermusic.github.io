@@ -85,6 +85,8 @@ window.RRD_COPY = {
     enlarge: { en: "View larger", ja: "大きく見る" },
     close: { en: "Close", ja: "閉じる" }
   },
+  // 作品のお知らせの小さなブロックの見出し（WEB-N2。おわりの区画の中。お知らせの中身は R/news/rrd.json）
+  news: { h: { en: "News", ja: "お知らせ" } },
   end: {
     say: { en: "Please, don't forget me. Promise?", ja: "どうか、｜忘れないでくださいね" },
     tone: { en: "A little creepy, very silly. One day takes about 7 minutes.", ja: "ちょっと不気味で、｜だいぶおかしい。\n一日は約 7 分。" },
