@@ -131,7 +131,8 @@
   function foot() {
     var t = lp();
     var f = t.foot || {};
-    return (f.official ? '<p>' + esc(f.official) + '</p>' : '') + '<p><a class="foot-link" href="' + esc(studioHref()) + '">' + esc(f.copyright) + '</a></p>';
+    return (f.official ? '<p>' + esc(f.official) + '</p>' : '') + '<p><a class="foot-link" href="' + esc(studioHref()) + '">' + esc(f.copyright) + '</a></p>' +
+      (f.analytics && privacyHref() ? '<p><a class="foot-link" data-role="site-analytics" href="' + esc(privacyHref() + 'website/') + '">' + esc(lang() === "en" && f.analyticsEn ? f.analyticsEn : f.analytics) + '</a></p>' : '');
   }
 
   // ── ガイド（DLP-2b）。copy.js の guide と body[data-page] から描く ──

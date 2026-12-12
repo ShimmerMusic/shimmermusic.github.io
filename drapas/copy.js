@@ -96,7 +96,7 @@ window.DRAPAS_COPY = {
         privacy: "プライバシーポリシー"
       }
     },
-    foot: { official: "正式名: Drive Able Passport", copyright: "© 2026 Shimmer Studio" },
+    foot: { official: "正式名: Drive Able Passport", copyright: "© 2026 Shimmer Studio", analytics: "アクセスの記録", analyticsEn: "Site analytics" },
     aria: {
       storeNewTab: "ドラパス：{label}（新しいタブで開きます）",
       logo: "ドラパス（Drive Able Passport）ページの先頭へ",
