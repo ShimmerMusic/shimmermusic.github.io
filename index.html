@@ -517,7 +517,8 @@ html[lang="ja"] .lead { font-style: normal; font-weight: 300; letter-spacing: .1
 <noscript><div style="position: relative; z-index: 2; padding: 24px 16px;"><h1>Shimmer Studio</h1><p>アプリの不具合・ご要望、ビジネス・取材のご連絡など、<br>お気軽にどうぞ。</p><p>Bug reports, requests, business or press inquiries — feel free to get in touch.</p><p><a style="text-decoration: underline;" href="mailto:welcome@shimmerstudio05.com">welcome@shimmerstudio05.com</a></p><p><a style="text-decoration: underline;" href="/privacy-policy/">プライバシーポリシー（ドラパス） / Privacy Policy (Drive Able Passport)</a></p><p>© 2026 Shimmer Studio</p></div></noscript>
 <div class="page" id="app"></div>
 
-<script src="data.js?v=9c3b6c80"></script>
+<script src="route.js?v=4f1ab3d1"></script>
+<script src="data.js?v=80c401aa"></script>
 <script src="news.js?v=7ae1ef69"></script>
 <script>
 (function () {
@@ -876,6 +877,8 @@ html[lang="ja"] .lead { font-style: normal; font-weight: 300; letter-spacing: .1
       h += '<span class="legal">';
       var pv = S.legal.privacy;
       if (pv && pv.href) h += '<a href="' + esc(pv.href) + '"' + extAttr(pv.href) + '>' + esc(L(pv.label)) + extMark(pv.href) + '</a>';
+      var nt = S.legal.notice;
+      if (nt && nt.href) h += '<a href="' + esc(nt.href) + '"' + extAttr(nt.href) + '>' + esc(L(nt.label)) + extMark(nt.href) + '</a>';
       if (S.legal.copyright) h += '<span class="copy">' + esc(S.legal.copyright) + '</span>';
       h += '</span>';
     }

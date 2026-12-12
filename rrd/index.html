@@ -350,7 +350,8 @@ html.lb-open, body.lb-open { overflow: hidden; }
 <dialog class="lb"><div class="lb-in"><button type="button" class="subbtn lb-x" data-role="lb-close">Close</button><div class="lb-body"></div></div></dialog>
 <noscript><div class="nos"><h1>Ring Ring Doll</h1><p>Hello? It's Ohina. I'm right behind you…</p><p>もしもし、わたし、Ohina。いま、あなたの後ろにいるの…</p><p><a href="../index.html">← Shimmer Studio</a></p></div></noscript>
 
-<script src="../data.js?v=9c3b6c80"></script>
+<script src="../route.js?v=4f1ab3d1"></script>
+<script src="../data.js?v=80c401aa"></script>
 <script src="../news.js?v=7ae1ef69"></script>
 <script src="copy.js?v=d44ab7d5"></script>
 <script>
@@ -644,7 +645,7 @@ html.lb-open, body.lb-open { overflow: hidden; }
     return s + "</div></section>";
   }
   function footSec() {
-    return '<footer class="foot" data-sec="foot"><a href="' + h(backHref()) + '">© 2026 Shimmer Studio</a></footer>';
+    return '<footer class="foot" data-sec="foot"><a href="' + h(backHref()) + '">© 2026 Shimmer Studio</a><a href="../privacy-policy/website/" data-role="site-analytics">' + (lang === "ja" ? "アクセスの記録" : "Site analytics") + "</a></footer>";
   }
 
   // ── 人形のケース: 押したアイコンの順番で、中央の絵・影・名前を差し替える（全体は描き直さない） ──

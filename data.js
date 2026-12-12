@@ -127,6 +127,13 @@ window.SITE = {
     "ja": "プライバシーポリシー（ドラパス）"
    }
   },
+  "notice": {
+   "href": "/privacy-policy/website/",
+   "label": {
+    "en": "Site analytics",
+    "ja": "アクセスの記録"
+   }
+  },
   "copyright": "© 2026 Shimmer Studio"
  },
  "pages": {
@@ -179,11 +186,11 @@ window.SITE = {
     "stores": [
      {
       "id": "ios",
-      "href": "https://apps.apple.com/jp/app/id6757224557"
+      "href": "https://shimmerstudio05.com/go/drapas/appstore"
      },
      {
       "id": "android",
-      "href": "https://play.google.com/store/apps/details?id=com.drivinglicense.app"
+      "href": "https://shimmerstudio05.com/go/drapas/googleplay"
      }
     ]
    },
