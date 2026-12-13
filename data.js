@@ -4,7 +4,7 @@ window.SITE = {
   "name": "Shimmer Studio",
   "eyebrow": {
    "en": "Indie apps & games",
-   "ja": "ひとりでつくる、｜アプリとゲーム"
+   "ja": "小さなチームでつくる、｜アプリとゲーム"
   },
   "wish": {
    "en": "May we bring a ray of light into everyday life.",
@@ -265,8 +265,8 @@ window.SITE = {
    "phase": "soon",
    "color": "#9B7BFF",
    "teaser": {
-    "en": "Focusing\nat my own tempo.",
-    "ja": "私のテンポで、\n集中しています。"
+    "en": "Focusing\nat our own tempo.",
+    "ja": "私たちのテンポで、\n集中しています。"
    }
   },
   {
@@ -304,7 +304,7 @@ window.SITE = {
    "phase": "soon",
    "color": "#4FC3F7",
    "teaser": {
-    "en": "Wobbling my way\nthrough development.",
+    "en": "Wobbling our way\nthrough development.",
     "ja": "よろよろしながら、\n制作中です。"
    }
   },
@@ -331,6 +331,12 @@ window.SITE = {
  ],
  "news": [
   {
+   "date": "2026-12-13",
+   "work": "drapas",
+   "ja": "ドラパス 2.0.1 を｜公開しました",
+   "en": "Drive Able Passport 2.0.1 is out (Japan)"
+  },
+  {
    "date": "2026-12-11",
    "work": "drapas",
    "ja": "ドラパス 2.0.0 を｜公開しました",
@@ -351,12 +357,12 @@ window.SITE = {
  ],
  "about": {
   "en": [
-   "Shimmer Studio is a one-person indie studio making apps and games.",
-   "I hope what I make can be one small light in your life. Not a light that brightens everything — just one among many, adding a little color to the world in front of you."
+   "Shimmer Studio is a small indie team making apps and games.",
+   "We hope what we make can be one small light in your life. Not a light that brightens everything — just one among many, adding a little color to the world in front of you."
   ],
   "ja": [
-   "Shimmer Studio は、｜ひとりで｜アプリとゲームを｜つくっている｜小さなスタジオです。",
-   "私のつくるものが、｜あなたの生活の｜一筋の光になれたら。\n生活を照らす光には｜なれなくても、｜数ある光の中の一筋として、｜目の前に広がる世界の｜彩りのひとつになりたい。"
+   "Shimmer Studio は、｜小さなチームで｜アプリとゲームを｜つくっている｜スタジオです。",
+   "私たちのつくるものが、｜あなたの生活の｜一筋の光になれたら。\n生活を照らす光には｜なれなくても、｜数ある光の中の一筋として、｜目の前に広がる世界の｜彩りのひとつになりたい。"
   ]
  },
  "contact": {
