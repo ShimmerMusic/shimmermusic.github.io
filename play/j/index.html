@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>jelly</title>
+<style id="lkcss">
+html,body{margin:0;padding:0;min-height:100%;background:#eaf1f8;color:#1d2a3f;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif}
+body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+#lk{width:100%;max-width:360px;background:#fff;border:3px solid #9fb3c8;border-radius:18px;box-shadow:0 5px 12px rgba(29,42,63,.2);padding:26px 22px 20px;box-sizing:border-box;text-align:center}
+#lk [hidden]{display:none}
+#lk h1{margin:0 0 4px;font-size:22px;line-height:1.3}
+#lk .sub{margin:0 0 18px;font-size:13px;color:#3f5068}
+#lk form{display:flex;flex-direction:column;gap:12px}
+#lk .row{display:flex;gap:8px}
+#lk input{flex:1;min-width:0;height:46px;box-sizing:border-box;border:2px solid #9fb3c8;border-radius:10px;padding:0 12px;font-size:16px;color:#1d2a3f;background:#f6f9fc}
+#lk input:focus{outline:3px solid #b9dbe4;border-color:#1d2a3f}
+#lk button{height:46px;border-radius:10px;border:2px solid #9fb3c8;background:#d3e0ec;color:#1d2a3f;font-size:14px;font-weight:700;padding:0 14px;cursor:pointer}
+#lk button.go{background:#ffd23a;border-color:#b8901a;font-size:18px}
+#lk button:disabled{opacity:.55;cursor:default}
+#lk .msg{min-height:20px;margin:12px 0 0;font-size:14px;color:#3f5068}
+#lk .msg.bad{color:#d8433b;font-weight:700}
+#lk a{display:inline-block;margin-top:10px;font-size:13px;color:#3f5068}
+#lk .retry{margin-top:8px}
+</style>
+</head>
+<body>
+<main id="lk">
+<h1 id="lkname"></h1>
+<p class="sub" id="lksub"></p>
+<form id="lkform" autocomplete="off">
+<div class="row"><input id="lkpw" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" lang="en" aria-label="passphrase"><button type="button" id="lkeye"></button></div>
+<button type="submit" class="go" id="lkgo"></button>
+</form>
+<p class="msg" id="lkmsg" role="status"></p>
+<button type="button" class="retry" id="lkretry" hidden></button>
+<button type="button" class="retry" id="lkreenter" hidden></button>
+<a id="lkback" href="../../jelly/"></a>
+</main>
+<script data-cfasync="false">(function () {
+  var KEY = 'jelly.sitekey';
+  var ja = /^ja/i.test(navigator.language || '');
+  var TXT = ja
+    ? { name: 'ゼリーのれいぞうこ（仮）', sub: '合言葉を入れてください', go: 'あそぶ', show: '見る', hide: '隠す', busy: 'たしかめ中…', bad: 'ちがうみたい。もう一度', stale: '鍵が合わなくなりました。合言葉をもう一度', fail: '読み込めませんでした。もう一度', retry: 'やり直す', reenter: '合言葉を入れ直す', back: '入口へ戻る' }
+    : { name: 'Jelly Fridge (working title)', sub: 'Enter the passphrase', go: 'Play', show: 'Show', hide: 'Hide', busy: 'Checking…', bad: 'Not quite. Try again.', stale: 'The saved key no longer works. Enter the passphrase again.', fail: 'Could not load. Try again.', retry: 'Retry', reenter: 'Enter the passphrase again', back: 'Back to the entrance' };
+  var $ = function (id) { return document.getElementById(id); };
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { return; } }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) { return; } }
+  var enc = new TextEncoder();
+  var AAD = enc.encode('jelly-site-v1');
+  var CHECK = 'jelly-site-ok';
+
+  function b64ToBytes(s) {
+    var bin = atob(s);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function bytesToB64(u8) {
+    var s = '';
+    for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]);
+    return btoa(s);
+  }
+  function normalize(s) { return String(s).trim().normalize('NFKC').toLowerCase(); }
+  function aesKey(raw) { return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['decrypt']); }
+  function decrypt(key, u8) {
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: u8.subarray(0, 12), additionalData: AAD, tagLength: 128 }, key, u8.subarray(12));
+  }
+  async function derive(pw, lock) {
+    var base = await crypto.subtle.importKey('raw', enc.encode(normalize(pw)), 'PBKDF2', false, ['deriveBits']);
+    var bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b64ToBytes(lock.salt), iterations: lock.iter }, base, 256);
+    return new Uint8Array(bits);
+  }
+  async function keyPasses(raw, lock) {
+    try {
+      var plain = await decrypt(await aesKey(raw), b64ToBytes(lock.check));
+      return new TextDecoder().decode(plain) === CHECK;
+    } catch (e) {
+      return false;
+    }
+  }
+  async function getLock() {
+    var r = await fetch('lock.json', { cache: 'no-store' });
+    if (!r.ok) throw new Error('lock');
+    return r.json();
+  }
+
+  function setMsg(text, bad) {
+    var m = $('lkmsg');
+    m.textContent = text || '';
+    m.className = bad ? 'msg bad' : 'msg';
+  }
+  function busy(on) {
+    $('lkgo').disabled = on;
+    $('lkpw').disabled = on;
+    $('lkgo').textContent = on ? TXT.busy : TXT.go;
+  }
+  function showForm(msg, bad) {
+    $('lkform').hidden = false;
+    $('lkretry').hidden = true;
+    $('lkreenter').hidden = true;
+    busy(false);
+    setMsg(msg, bad);
+    $('lkpw').focus();
+  }
+  function showFail(again, offerReenter) {
+    $('lkform').hidden = true;
+    setMsg(TXT.fail, true);
+    $('lkretry').hidden = false;
+    $('lkretry').onclick = again;
+    $('lkreenter').hidden = !offerReenter;
+    $('lkreenter').onclick = function () { lsDel(KEY); showForm('', false); };
+  }
+
+  async function launch(raw, lock) {
+    var r = await fetch('app.enc?v=' + encodeURIComponent(lock.app));
+    if (!r.ok) throw new Error('app');
+    var plain = await decrypt(await aesKey(raw), new Uint8Array(await r.arrayBuffer()));
+    var p = JSON.parse(new TextDecoder().decode(plain));
+    var old = $('lkcss');
+    if (old) old.remove();
+    var st = document.createElement('style');
+    st.textContent = p.css;
+    document.head.appendChild(st);
+    document.body.innerHTML = p.body;
+    var sc = document.createElement('script');
+    sc.type = 'module';
+    sc.src = URL.createObjectURL(new Blob([p.js], { type: 'text/javascript' }));
+    document.body.appendChild(sc);
+  }
+
+  async function withKey(raw, fromStore) {
+    var lock;
+    try {
+      lock = await getLock();
+    } catch (e) {
+      showFail(function () { start(); }, fromStore);
+      return;
+    }
+    if (!(await keyPasses(raw, lock))) {
+      if (fromStore) lsDel(KEY);
+      showForm(fromStore ? TXT.stale : TXT.bad, true);
+      return;
+    }
+    if (!fromStore) lsSet(KEY, bytesToB64(raw));
+    try {
+      await launch(raw, lock);
+    } catch (e) {
+      showFail(function () { start(); }, fromStore);
+    }
+  }
+
+  async function submit(ev) {
+    ev.preventDefault();
+    var pw = $('lkpw').value;
+    if (!pw.trim()) return;
+    busy(true);
+    setMsg('');
+    try {
+      var lock = await getLock();
+      var raw = await derive(pw, lock);
+      await withKey(raw, false);
+    } catch (e) {
+      showForm(TXT.fail, true);
+    }
+  }
+
+  function start() {
+    $('lkform').hidden = false;
+    $('lkretry').hidden = true;
+    $('lkreenter').hidden = true;
+    var q = new URLSearchParams(location.search);
+    if (q.get('forget') === '1') {
+      lsDel(KEY);
+      try { history.replaceState(null, '', location.pathname); } catch (e) { setMsg(''); }
+      showForm('', false);
+      return;
+    }
+    var saved = lsGet(KEY);
+    if (saved) {
+      var raw;
+      try { raw = b64ToBytes(saved); } catch (e) { raw = null; }
+      if (raw && raw.length === 32) {
+        $('lkform').hidden = true;
+        setMsg(TXT.busy);
+        withKey(raw, true);
+        return;
+      }
+      lsDel(KEY);
+    }
+    showForm('', false);
+  }
+
+  document.documentElement.lang = ja ? 'ja' : 'en';
+  $('lkname').textContent = TXT.name;
+  $('lksub').textContent = TXT.sub;
+  $('lkgo').textContent = TXT.go;
+  $('lkretry').textContent = TXT.retry;
+  $('lkreenter').textContent = TXT.reenter;
+  $('lkback').textContent = TXT.back;
+  $('lkeye').textContent = TXT.show;
+  $('lkeye').onclick = function () {
+    var f = $('lkpw');
+    var hidden = f.type === 'password';
+    f.type = hidden ? 'text' : 'password';
+    $('lkeye').textContent = hidden ? TXT.hide : TXT.show;
+  };
+  $('lkform').addEventListener('submit', submit);
+  start();
+})();</script>
+</body>
+</html>
