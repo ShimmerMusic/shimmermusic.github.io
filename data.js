@@ -182,7 +182,6 @@ window.SITE = {
    },
    "art": "assets/tile_drapas.jpg",
    "links": {
-    "lp": "drapas/",
     "stores": [
      {
       "id": "ios",
@@ -317,13 +316,20 @@ window.SITE = {
     "en": "Growing quietly\non the Moon.",
     "ja": "いま、月の上で\n育てています。"
    }
+  },
+  {
+   "id": "soon4",
+   "genre": "games",
+   "phase": "soon",
+   "color": "#E8473F",
+   "teaser": {
+    "en": "Jiggling in development",
+    "ja": "プルルンっと開発中"
+   },
+   "secret": "jelly/index.html"
   }
  ],
  "newsFeeds": [
-  {
-   "work": "drapas",
-   "url": "drapas/news.json"
-  },
   {
    "work": "rrd",
    "url": "rrd/news.json"

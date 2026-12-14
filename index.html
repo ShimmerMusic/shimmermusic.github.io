@@ -230,6 +230,8 @@ html[lang="ja"] .wish { font-style: normal; letter-spacing: .1em; font-size: 22p
 
 .soontint { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: rgb(var(--c)); mix-blend-mode: color; opacity: .55; }
 
+.card[data-secret] { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
 
 .card:is(:not(.soon):hover, :has(.main-link:focus-visible)) { transform: translateY(-9px) scale(1.025); }
 
@@ -517,8 +519,8 @@ html[lang="ja"] .lead { font-style: normal; font-weight: 300; letter-spacing: .1
 <noscript><div style="position: relative; z-index: 2; padding: 24px 16px;"><h1>Shimmer Studio</h1><p>アプリの不具合・ご要望、ビジネス・取材のご連絡など、<br>お気軽にどうぞ。</p><p>Bug reports, requests, business or press inquiries — feel free to get in touch.</p><p><a style="text-decoration: underline;" href="mailto:welcome@shimmerstudio05.com">welcome@shimmerstudio05.com</a></p><p><a style="text-decoration: underline;" href="/privacy-policy/">プライバシーポリシー（ドラパス） / Privacy Policy (Drive Able Passport)</a></p><p>© 2026 Shimmer Studio</p></div></noscript>
 <div class="page" id="app"></div>
 
-<script src="route.js?v=4f1ab3d1"></script>
-<script src="data.js?v=12076ad3"></script>
+<script src="route.js?v=d52f413a"></script>
+<script src="data.js?v=9b3e681b"></script>
 <script src="news.js?v=7ae1ef69"></script>
 <script>
 (function () {
@@ -804,7 +806,7 @@ html[lang="ja"] .lead { font-style: normal; font-weight: 300; letter-spacing: .1
       h += '<div class="cards ' + (list.length <= 2 ? "c2" : "c3") + '">';
       list.forEach(function (w) {
         var rv = rimVars(w), ph = phaseOf(w), soon = ph === "soon";
-        h += '<article class="card' + (soon ? " soon" : "") + '" data-work="' + esc(w.id) + '" data-phase="' + ph + '" style="--c: ' + rgb(w.color) + '; --a: ' + rv.a + 'deg; --pl: ' + rv.pl + '; --ph: ' + rv.ph + '; --pw: ' + rv.pw + '; --pc: ' + rv.pc + '; --po: ' + rv.po + '">';
+        h += '<article class="card' + (soon ? " soon" : "") + '" data-work="' + esc(w.id) + '" data-phase="' + ph + '"' + (soon && w.secret ? ' data-secret="' + esc(w.secret) + '"' : '') + ' style="--c: ' + rgb(w.color) + '; --a: ' + rv.a + 'deg; --pl: ' + rv.pl + '; --ph: ' + rv.ph + '; --pw: ' + rv.pw + '; --pc: ' + rv.pc + '; --po: ' + rv.po + '">';
         h += '<span class="halo" aria-hidden="true"><i></i><i></i><i></i></span><div class="card-in">';
         if (soon) {
           // 準備中: 作品の名前・一行・絵・印には戻さない（伏せた中身を出さない）。絵は共通の絵＋作品の色
@@ -900,6 +902,7 @@ html[lang="ja"] .lead { font-style: normal; font-weight: 300; letter-spacing: .1
   function setLang(next) {
     if (next !== "en" && next !== "ja") return;
     lang = next;
+    secretHits = {};
     try { localStorage.setItem(KEY, lang); } catch (e) {}
     render();
     var b = app.querySelector('[data-lang="' + lang + '"]');
@@ -907,7 +910,29 @@ html[lang="ja"] .lead { font-style: normal; font-weight: 300; letter-spacing: .1
   }
 
   // メニューは href="#区画名" で、JS が無くても同じページの区画へ動く。JS がある時は scrollIntoView で動かす（URL に # を残さない）
+  // 隠しの入口（WEB-J1）: data-secret を持つ札を、前の押しから 700 ms 以内の間で 5 回続けて押した時だけ、その先へ移る。
+  // 数は data-work ごと（render が札を作り直すため要素には持たない）。言葉の切り替え・戻るボタン（pageshow）・ほかの所を押した時に 0 へ戻す。リンクにも aria にも出さない
+  var secretHits = {};
+  var SECRET_GAP = 700, SECRET_TIMES = 5;
+  function secretClick(e) {
+    var card = e.target.closest ? e.target.closest("article.card[data-secret]") : null;
+    if (!card) { secretHits = {}; return; }
+    var id = card.getAttribute("data-work"), now = Date.now(), h = secretHits[id];
+    var n = h && now - h.t <= SECRET_GAP ? h.n + 1 : 1;
+    if (n < SECRET_TIMES) { secretHits = {}; secretHits[id] = { n: n, t: now }; return; }
+    secretHits = {};
+    secretGo(card.getAttribute("data-secret"));
+  }
+  // 移る前に、値の形（小文字・数字・_ . / - だけ・.. を含まない）を確かめ、route.js の decorate を通す（トップに付いて来た utm と r を引き継ぐ）
+  function secretGo(v) {
+    if (typeof v !== "string" || !/^[a-z0-9_][a-z0-9_.\/-]*$/.test(v) || v.indexOf("..") >= 0) return;
+    var href = v;
+    try { if (window.SiteRoute && window.SiteRoute.decorateHref) href = window.SiteRoute.decorateHref(v) || v; } catch (e) {}
+    location.href = href;
+  }
+  window.addEventListener("pageshow", function () { secretHits = {}; });
   app.addEventListener("click", function (e) {
+    secretClick(e);
     var t = e.target.closest ? e.target.closest("a, button") : null;
     if (!t) return;
     if (t.hasAttribute("data-lang")) { setLang(t.getAttribute("data-lang")); return; }

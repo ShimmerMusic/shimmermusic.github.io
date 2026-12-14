@@ -39,11 +39,13 @@
     return p;
   }
 
-  // section: /drapas で始まれば drapas・/rrd で始まれば rrd・ほかは site
+  // section: /drapas で始まれば drapas・/rrd で始まれば rrd・/jelly で始まれば jelly（LP）・/play/j/ で始まれば jelly_play（ゲーム）・ほかは site
   function section(path) {
     var p = normPath(path);
     if (p.indexOf("/drapas") === 0) return "drapas";
     if (p.indexOf("/rrd") === 0) return "rrd";
+    if (p === "/jelly/" || p.indexOf("/jelly/") === 0) return "jelly";
+    if (p.indexOf("/play/j/") === 0) return "jelly_play";
     return "site";
   }
 
@@ -156,6 +158,8 @@
     var LOCAL_HOSTS = ["local" + "host", "127.0.0" + ".1"];
     if (LOCAL_HOSTS.indexOf(location.hostname) >= 0) selfs.push(location.hostname);
     var route = readRoute(location, document.referrer, selfs);
+    // 隠しの札（WEB-J2）などの、押した時でなく JS が移る場合のために、今の経路で href を飾った物を返す
+    api.decorateHref = function (href) { return decorate(href, route, location.pathname, selfs, null); };
     try {
       var kept = pairs(location.search).filter(function (p) { return !(p.key === "r" || /^utm_/.test(p.key)); });
       if (kept.length !== pairs(location.search).length && root.history && root.history.replaceState) {
