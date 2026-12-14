@@ -10,7 +10,7 @@ window.JELLY_COPY = {
   enlarge: { ja: "大きく見る", en: "View larger" },
   analytics: { ja: "アクセスの記録", en: "Site analytics" },
   // 絵のファイル名 → ?v= に付ける中身のハッシュ（build が dist の copy.js にだけ書く。元は空＝付けない。同じ名前で絵を差し替えても古い絵が残らないように）
-  imgv: {"dex_en.jpg":"fe62d844","dex_ja.jpg":"9e71aa21","home_en.jpg":"2c9a1a2d","home_ja.jpg":"a8ba4673","play_en.jpg":"9beffbc2","play_ja.jpg":"57927a5c"},
+  imgv: {"dex_en.jpg":"d9c80847","dex_ja.jpg":"0c57f00d","home_en.jpg":"2c9a1a2d","home_ja.jpg":"a8ba4673","play_en.jpg":"a44d3d6e","play_ja.jpg":"fee7bff6"},
   // 絵（遊ぶ版の撮影。w・h は画像の大きさ）。主役 1 枚＋小さい 2 枚。ファイル名の _ja・_en は言葉ごと
   shots: [
     { id: "home", w: 760, h: 640, name: { ja: "ホーム", en: "Home" } },
