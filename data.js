@@ -182,6 +182,7 @@ window.SITE = {
    },
    "art": "assets/tile_drapas.jpg",
    "links": {
+    "lp": "drapas/",
     "stores": [
      {
       "id": "ios",
@@ -330,6 +331,10 @@ window.SITE = {
   }
  ],
  "newsFeeds": [
+  {
+   "work": "drapas",
+   "url": "drapas/news.json"
+  },
   {
    "work": "rrd",
    "url": "rrd/news.json"
