@@ -96,12 +96,12 @@ https://expo.dev/privacy
 
 ## 9. お問い合わせ
 
-メールアドレス：shimmer.studio.05@gmail.com
+メールアドレス：welcome@shimmerstudio05.com
 
 ---
 
 制定日：2025年12月28日  
-最終更新日：2026年12月15日
+最終更新日：2026年12月17日
 
 アプリ提供者：Shimmer Studio  
 アプリ名：ドラパス（Drive Able Passport）
