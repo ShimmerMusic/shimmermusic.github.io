@@ -11,7 +11,7 @@ window.DRAPAS_COPY = {
     mock2: { q: 95, min: 50, pass: 90, hazard: 5, hazardPt: 2 },
     theory: [10, 16], practical: [12, 19],
     schedulePerDay: 2, boostPerDay: 3, reminderHour: 19,
-    checkedOn: "2026 年 11 月", iosMin: "", androidMin: ""
+    checkedOn: "2026 年 11 月", iosMin: "15.1", androidMin: "7.0"
   },
   demo: {
     qId: "1_01_0004", serial: "No.0004", dest: "s2", band: "第二段階 行き", cat: "交通規則",
@@ -278,7 +278,7 @@ window.DRAPAS_COPY = {
             a: "同じ Apple ID／Google アカウントなら、設定の「購入の復元」で戻せます。iPhone と Android の間では引き継げません。" },
           { id: "q-data", q: "機種を変えたら、学習の記録は引き継げますか？",
             a: "学習の記録（進み具合・苦手・予定・チェックリスト）は、端末の中に保存しています。アプリの中に、記録を別の機種へ移す仕組みはありません。" },
-          { id: "q-device", hold: true, q: "どの端末で使えますか？",
+          { id: "q-device", q: "どの端末で使えますか？",
             a: "iPhone・iPad（iOS {iosMin} 以上）と Android（{androidMin} 以上）で使えます。日本語のアプリです。" }
         ],
         items: [
