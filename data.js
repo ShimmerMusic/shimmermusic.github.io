@@ -289,8 +289,8 @@ window.SITE = {
     "ja": "もしもし、わたし、Ohina。\nいま、｜あなたの後ろにいるの…\n\n忘れられたくない人形が、\n静かな町の人に｜電話をかけつづける。\nでも、動くところを｜見られてはいけない。"
    },
    "tag": {
-    "en": "Coming soon to CrazyGames",
-    "ja": "CrazyGames で公開準備中"
+    "en": "Coming soon",
+    "ja": "公開準備中"
    },
    "art": "assets/tile_rrd_v2.jpg",
    "heroArt": "assets/hero_rrd_v2.jpg",
@@ -356,8 +356,8 @@ window.SITE = {
   {
    "date": "2026-12-01",
    "work": "rrd",
-   "ja": "Ring Ring Doll、｜CrazyGames での｜公開を準備中",
-   "en": "Ring Ring Doll — getting ready for CrazyGames"
+   "ja": "Ring Ring Doll、｜公開を準備中",
+   "en": "Ring Ring Doll — getting ready for release"
   },
   {
    "date": "2026-01-30",

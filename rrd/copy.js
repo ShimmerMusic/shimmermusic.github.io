@@ -5,7 +5,7 @@ window.RRD_COPY = {
   title: { en: "Ring Ring Doll", ja: "Ring Ring Doll" },
   hero: {
     call: { en: "Hello? It's Ohina.\nI'm right behind you…", ja: "もしもし、わたし、Ohina。\nいま、あなたの｜後ろにいるの…" },
-    soon: { en: "Coming soon to CrazyGames", ja: "CrazyGames で公開準備中" },
+    soon: { en: "Coming soon", ja: "公開準備中" },
     meta: { en: "A browser game · English & Japanese", ja: "ブラウザで遊べるゲーム・｜日本語と英語" }
   },
   nav: { back: { en: "Shimmer Studio", ja: "Shimmer Studio" } },
