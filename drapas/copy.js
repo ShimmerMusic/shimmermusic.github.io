@@ -96,7 +96,8 @@ window.DRAPAS_COPY = {
         privacy: "プライバシーポリシー"
       }
     },
-    foot: { official: "正式名: Drive Able Passport", copyright: "© 2026 Shimmer Studio", analytics: "アクセスの記録", analyticsEn: "Site analytics" },
+    foot: { official: "正式名: Drive Able Passport", copyright: "© 2026 Shimmer Studio", analytics: "アクセスの記録", analyticsEn: "Site analytics",
+      gaimen: { label: "外国の免許を切り替える方へ", links: [ { text: "English", lang: "en", href: "gaimen/en/" }, { text: "Tiếng Việt", lang: "vi", href: "gaimen/vi/" }, { text: "中文", lang: "zh-Hans", href: "gaimen/zh/" } ] } },
     aria: {
       storeNewTab: "ドラパス：{label}（新しいタブで開きます）",
       logo: "ドラパス（Drive Able Passport）ページの先頭へ",

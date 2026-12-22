@@ -39,9 +39,10 @@
     return p;
   }
 
-  // section: /drapas で始まれば drapas・/rrd で始まれば rrd・/jelly で始まれば jelly（LP）・/play/j/ で始まれば jelly_play（ゲーム）・ほかは site
+  // section: /drapas/gaimen/ で始まれば gaimen（外免切替の練習）・ほかの /drapas で始まれば drapas・/rrd で始まれば rrd・/jelly で始まれば jelly（LP）・/play/j/ で始まれば jelly_play（ゲーム）・ほかは site
   function section(path) {
     var p = normPath(path);
+    if (p.indexOf("/drapas/gaimen/") === 0) return "gaimen";
     if (p.indexOf("/drapas") === 0) return "drapas";
     if (p.indexOf("/rrd") === 0) return "rrd";
     if (p === "/jelly/" || p.indexOf("/jelly/") === 0) return "jelly";

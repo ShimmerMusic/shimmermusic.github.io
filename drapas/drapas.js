@@ -132,7 +132,8 @@
     var t = lp();
     var f = t.foot || {};
     return (f.official ? '<p>' + esc(f.official) + '</p>' : '') + '<p><a class="foot-link" href="' + esc(studioHref()) + '">' + esc(f.copyright) + '</a></p>' +
-      (f.analytics && privacyHref() ? '<p><a class="foot-link" data-role="site-analytics" href="' + esc(privacyHref() + 'website/') + '">' + esc(lang() === "en" && f.analyticsEn ? f.analyticsEn : f.analytics) + '</a></p>' : '');
+      (f.analytics && privacyHref() ? '<p><a class="foot-link" data-role="site-analytics" href="' + esc(privacyHref() + 'website/') + '">' + esc(lang() === "en" && f.analyticsEn ? f.analyticsEn : f.analytics) + '</a></p>' : '') +
+      (f.gaimen ? '<p data-role="gaimen" role="group" aria-label="' + esc(f.gaimen.label) + '">' + f.gaimen.links.map(function (x) { return '<a class="foot-link" lang="' + esc(x.lang) + '" hreflang="' + esc(x.lang) + '" href="' + esc(root() + x.href) + '">' + esc(x.text) + '</a>'; }).join("／") + '</p>' : '');
   }
 
   // ── ガイド（DLP-2b）。copy.js の guide と body[data-page] から描く ──

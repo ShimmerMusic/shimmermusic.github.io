@@ -1,0 +1,56 @@
+/* 外免切替の練習ページだけの見た目（計画 31 §4.1）。色と形は ../ticket.css のまま。 */
+body[data-page="gaimen"][data-lang="en"], body[data-page="gaimen"][data-lang="vi"] {
+  font-family: "Noto Sans", "Helvetica Neue", Arial, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif }
+body[data-page="gaimen"][data-lang="zh"] { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif }
+body[data-page="gaimen"] [lang="ja"] { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif }
+body[data-page="gaimen"] .gk-langs [lang="en"], body[data-page="gaimen"] .gk-langs [lang="vi"] { font-family: "Noto Sans", "Helvetica Neue", Arial, sans-serif }
+body[data-page="gaimen"] .gk-langs [lang="zh-Hans"] { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif }
+
+/* 長い文は語の切れ目で普通に折る */
+body[data-page="gaimen"] .h-hero, body[data-page="gaimen"] .h-sec, body[data-page="gaimen"] .h-card, body[data-page="gaimen"] .t-body .body {
+  word-break: normal; overflow-wrap: break-word }
+
+.gk-col { max-width: 640px }
+@media (min-width: 900px) { .gk-col { max-width: 672px } }
+
+/* 帯と言語の切り替え */
+.gk-bar { background: var(--paper); padding: 8px 0 }
+.gk-bar .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 16px; row-gap: 4px }
+.gk-logo { font-size: 15px; line-height: 24px; font-weight: 900; white-space: nowrap }
+.gk-langs ul { display: flex; flex-wrap: wrap; gap: 8px }
+.gk-langs a { display: inline-block; padding: 8px 10px; border: 2px solid var(--line); border-radius: 999px; font-size: 12px; line-height: 16px; font-weight: 700; text-decoration: none }
+.gk-langs a[aria-current="page"] { background: var(--ink); border-color: var(--ink); color: var(--paper) }
+
+/* 最初の区画 */
+.gk-top { padding: 24px 0 40px }
+.gk-top .lead { font-weight: 700 }
+.gk-top h1.h-hero { margin-top: 8px; font-size: 30px; line-height: 40px }
+@media (min-width: 900px) { .gk-top h1.h-hero { font-size: 44px; line-height: 56px } }
+.gk-sub { margin-top: 8px }
+.gk-quiz { margin-top: 24px; scroll-margin-top: 16px }
+.gk-quiz .q:focus { outline: none }
+.gk-needs { margin-top: 16px; color: var(--ink2) }
+.gk-ja { margin-top: 4px; padding: 12px; border: 2px dashed var(--line); border-radius: 12px }
+.gk-ja p + p { margin-top: 8px }
+.gk-round { margin-top: 16px; padding-top: 16px; border-top: 2px dashed var(--line) }
+.gk-left { margin-top: 8px }
+
+/* ボタン */
+button.gk-btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin-top: 16px; padding: 8px 16px;
+  border: 0; border-radius: 12px; background: var(--ink); color: var(--paper); font-family: inherit; font-size: 16px; line-height: 24px; font-weight: 900; cursor: pointer }
+button.gk-want { background: var(--s2); color: #FFFFFF }
+
+/* 本番の知識確認について */
+.gk-facts { padding: 32px 0 }
+.gk-facts ul.gk-list { margin-top: 16px; padding-left: 20px; list-style: disc }
+.gk-facts .cap { margin-top: 12px }
+.gk-disclaimer { margin-top: 16px; color: var(--ink2) }
+
+/* もっと解きたい人へ */
+.gk-app { padding: 32px 0 }
+.gk-card { background: var(--paper); border-radius: 14px; padding: 20px 16px }
+.gk-card .body { margin-top: 8px }
+.gk-card h3 { margin-top: 24px }
+.gk-stores { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px }
+.gk-thanks:empty { margin-top: 0 }
+.gk-thanks { font-weight: 900 }
