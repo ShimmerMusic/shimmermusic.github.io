@@ -342,6 +342,12 @@ window.SITE = {
  ],
  "news": [
   {
+   "date": "2026-12-22",
+   "work": "drapas",
+   "ja": "ドラパス 2.0.3 を｜公開しました",
+   "en": "Drive Able Passport 2.0.3 is out (Japan)"
+  },
+  {
    "date": "2026-12-13",
    "work": "drapas",
    "ja": "ドラパス 2.0.1 を｜公開しました",
