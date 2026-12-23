@@ -1,13 +1,14 @@
 /* 外免切替の練習ページだけの見た目（計画 31 §4.1）。色と形は ../ticket.css のまま。 */
-body[data-page="gaimen"][data-lang="en"], body[data-page="gaimen"][data-lang="vi"] {
+body[data-page="gaimen"][data-lang="en"], body[data-page="gaimen"][data-lang="vi"], .gk-scope[lang="en"], .gk-scope[lang="vi"] {
   font-family: "Noto Sans", "Helvetica Neue", Arial, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif }
-body[data-page="gaimen"][data-lang="zh"] { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif }
-body[data-page="gaimen"] [lang="ja"] { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif }
+body[data-page="gaimen"][data-lang="zh"], .gk-scope[lang="zh-Hans"] { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif }
+body[data-page="gaimen"] [lang="ja"], .gk-scope [lang="ja"] { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif }
 body[data-page="gaimen"] .gk-langs [lang="en"], body[data-page="gaimen"] .gk-langs [lang="vi"] { font-family: "Noto Sans", "Helvetica Neue", Arial, sans-serif }
 body[data-page="gaimen"] .gk-langs [lang="zh-Hans"] { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif }
 
 /* 長い文は語の切れ目で普通に折る */
-body[data-page="gaimen"] .h-hero, body[data-page="gaimen"] .h-sec, body[data-page="gaimen"] .h-card, body[data-page="gaimen"] .t-body .body {
+body[data-page="gaimen"] .h-hero, body[data-page="gaimen"] .h-sec, body[data-page="gaimen"] .h-card, body[data-page="gaimen"] .t-body .body,
+.gk-scope .h-hero, .gk-scope .h-card, .gk-scope .t-body .body {
   word-break: normal; overflow-wrap: break-word }
 
 .gk-col { max-width: 640px }
@@ -27,6 +28,8 @@ body[data-page="gaimen"] .h-hero, body[data-page="gaimen"] .h-sec, body[data-pag
 .gk-top h1.h-hero { margin-top: 8px; font-size: 30px; line-height: 40px }
 @media (min-width: 900px) { .gk-top h1.h-hero { font-size: 44px; line-height: 56px } }
 .gk-sub { margin-top: 8px }
+.gk-scope h1.h-hero { font-size: 30px; line-height: 40px }
+@media (min-width: 900px) { .gk-scope h1.h-hero { font-size: 44px; line-height: 56px } }
 .gk-quiz { margin-top: 24px; scroll-margin-top: 16px }
 .gk-quiz .q:focus { outline: none }
 .gk-needs { margin-top: 16px; color: var(--ink2) }

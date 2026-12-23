@@ -106,9 +106,12 @@ window.DRAPAS_COPY = {
       more: "{name}の使い方",
       price: "無料の範囲をくわしく",
       nav: "ページの中の移動",
+      quizLangs: "問題の言語 / Quiz language",
       demoStatus: { ok: "正解です。答えは「いいえ」。", ng: "不正解です。正解は「いいえ」。" }
     },
-    stamp: { ok: "正解", ng: "×" }
+    stamp: { ok: "正解", ng: "×" },
+    // 問題の言語の切り替え（計画 32 P3）。その言語での呼び名
+    quizLangs: [ { id: "ja", lang: "ja", name: "日本語" }, { id: "en", lang: "en", name: "English" }, { id: "vi", lang: "vi", name: "Tiếng Việt" }, { id: "zh", lang: "zh-Hans", name: "中文（简体）" } ]
   },
   guide: {
     kicker: "使い方",

@@ -66,6 +66,76 @@
     return "en";
   }
 
+  // ── 問題の言語（計画 32 の用語集）。画面の言語 lang() とは別の物 ──
+  var QKEY = "drapas-quiz-lang", QUIZ = ["ja", "en", "vi", "zh"];
+  var BOT = /jsdom|bot|crawl|spider|slurp|inspectiontool|lighthouse|bingpreview|facebookexternalhit/i;
+  function setQuizLang(v) {
+    if (QUIZ.indexOf(v) < 0) return;
+    try { window.localStorage.setItem(QKEY, v); } catch (e) {}
+  }
+  // ?quiz= ＞ 保存 ＞ クローラは ja ＞ ブラウザの言語（en・vi・zh で始まる）＞ ja
+  function quizLang() {
+    var loc = window.location || {};
+    var m = /[?&]quiz=(ja|en|vi|zh)(?=&|$)/.exec(loc.search || "");
+    if (m) {
+      setQuizLang(m[1]);
+      // 後の選択に勝たせないため、URL から quiz だけを外す
+      try {
+        var kept = loc.search.slice(1).split("&").filter(function (p) { return p && !/^quiz=/.test(p); });
+        window.history.replaceState(window.history.state, "", loc.pathname + (kept.length ? "?" + kept.join("&") : "") + (loc.hash || ""));
+      } catch (e) {}
+      return m[1];
+    }
+    try { var v = window.localStorage.getItem(QKEY); if (QUIZ.indexOf(v) >= 0) return v; } catch (e) {}
+    try {
+      var nav = window.navigator || {};
+      if (BOT.test(nav.userAgent || "")) return "ja";
+      var nl = (nav.languages && nav.languages.length ? nav.languages[0] : nav.language) || "";
+      var hit = /^(en|vi|zh)(-|$)/i.exec(nl);
+      if (hit) return hit[1].toLowerCase();
+    } catch (e) {}
+    return "ja";
+  }
+
+  // ── 練習の 4 ファイルは、要る時だけ後から読む ──
+  var GK_TIMEOUT = 8000, gkWaiting = null;
+  var gkDone = false;   // 見た目も含めて成功で済んだ印。時間切れの後に遅れて届いた script が在っても、これが無ければ読み直す
+  function gkReady() { return !!(window.GAIMEN && window.GAIMEN_COPY && window.GAIMEN_Q); }
+  function loadGaimen(done, fail) {
+    if (gkDone) { done(); return; }
+    if (gkWaiting) { gkWaiting.push([done, fail]); return; }
+    var waiting = gkWaiting = [[done, fail]];
+    var self = document.querySelector('script[src*="drapas.js"]');
+    var ver = (/\?v=[^&#]*/.exec((self && self.getAttribute("src")) || "") || [""])[0];
+    var nodes = [], left = 2, timer = null;   // 待つのは、見た目の 1 本と、script の列の 2 つ
+    function finish(good) {
+      if (gkWaiting !== waiting) return;
+      gkWaiting = null;
+      clearTimeout(timer);
+      if (good) gkDone = true;
+      if (!good) nodes.forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
+      waiting.forEach(function (w) { (good ? w[0] : w[1])(); });
+    }
+    function part() { if (--left === 0) finish(gkReady()); }
+    function add(tag, attrs, onload) {
+      var n = document.createElement(tag), k;
+      for (k in attrs) n.setAttribute(k, attrs[k]);
+      n.onload = function () { if (gkWaiting === waiting) onload(); };
+      n.onerror = function () { finish(false); };
+      nodes.push(n);
+      document.head.appendChild(n);
+    }
+    var scripts = [["gaimen_copy.js", "GAIMEN_COPY"], ["gaimen_q.js", "GAIMEN_Q"], ["gaimen.js", "GAIMEN"]];
+    function next(i) {
+      if (i >= scripts.length) { part(); return; }
+      if (window[scripts[i][1]]) { next(i + 1); return; }   // もう届いている物は足し直さない
+      add("script", { src: root() + "gaimen/" + scripts[i][0] + ver }, function () { next(i + 1); });
+    }
+    timer = setTimeout(function () { finish(false); }, GK_TIMEOUT);
+    add("link", { rel: "stylesheet", href: root() + "gaimen/gaimen.css" + ver }, part);
+    next(0);
+  }
+
   function withLang(href) {
     if (!href || href.charAt(0) === "#" || /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(href) || /[?&]lang=/.test(href)) return href;
     var hash = "", i = href.indexOf("#");
@@ -340,6 +410,7 @@
   }
 
   D.esc = esc; D.fill = fill; D.rich = rich; D.plain = plain; D.fitPhrases = fitPhrases;
+  D.quizLang = quizLang; D.setQuizLang = setQuizLang; D.loadGaimen = loadGaimen;
   D.lang = lang; D.withLang = withLang; D.site = site; D.work = work; D.stores = stores;
   D.email = email; D.privacyHref = privacyHref; D.newTabWord = newTabWord;
   D.root = root; D.href = href; D.studioHref = studioHref; D.lpHref = lpHref; D.storeLink = storeLink;

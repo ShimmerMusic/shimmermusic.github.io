@@ -34,9 +34,9 @@
     return head.concat(shuffle(others.slice(ROUND).concat(avoid), rand));
   }
 
-  // ── 保存。使えない時は、ページを開いている間だけ覚える ──
+  // ── 保存。使えない時は、ページを開いている間だけ覚える（LP で言語を替えても続くように、控えはページで 1 つ） ──
+  var mem = {};
   function makeStore(storage) {
-    var mem = {};
     return {
       getItem: function (k) {
         if (Object.prototype.hasOwnProperty.call(mem, k)) return mem[k];
@@ -105,7 +105,8 @@
       env.store.setItem(SIG_KEY, JSON.stringify(m));
       if (SEND_HOSTS.indexOf(env.host) < 0) return true;
       try {
-        var p = env.send(signalUrl(name), { method: "GET", redirect: "manual", keepalive: true, cache: "no-store" });
+        // LP の中の練習は、名前に入口を付ける（端末で 1 回の印は練習ページと同じ鍵）
+        var p = env.send(signalUrl(env.origin === "lp" ? "lp-" + env.lang + "-" + name : name), { method: "GET", redirect: "manual", keepalive: true, cache: "no-store" });
         if (p && typeof p.then === "function") p.then(function () {}, function () {});
       } catch (e) {}
       return true;
@@ -124,9 +125,39 @@
     return null;
   }
 
+  function textFor(lang) {
+    var src = window.GAIMEN_COPY[lang];
+    var T = { id: lang }, k;
+    for (k in src) if (Object.prototype.hasOwnProperty.call(src, k)) T[k] = src[k];
+    return T;
+  }
+  function textVars(T) {
+    var C = window.DRAPAS_COPY || {};
+    return { langName: T.langName, total: C.FACTS && C.FACTS.total };
+  }
+  function headHtml(T) {
+    return '<p class="lead body">' + esc(T.lead) + '</p><h1 class="h-hero">' + esc(T.h1) + '</h1><p class="gk-sub body">' + esc(T.sub) + '</p>';
+  }
+  var QUIZ_HTML = '<div class="gk-quiz"></div><p class="vh gk-status" role="status"></p>';
+  function wantHtml(T, vars) {
+    return '<h3 class="h-card">' + esc(fill(T.wantH, vars)) + '</h3><p class="body">' + esc(fill(T.wantBody, vars)) + '</p>' +
+      '<div class="gk-want-box"><button type="button" class="gk-btn gk-want">' + esc(fill(T.wantBtn, vars)) + '</button></div>' +
+      '<p class="gk-thanks body" role="status"></p>';
+  }
+  // LP の一番上の枠に入れる 3 つの塊（計画 32 §4.2）
+  function coreHtml(lang) {
+    var T = textFor(lang), vars = textVars(T);
+    return {
+      text: headHtml(T),
+      quiz: QUIZ_HTML,
+      more: '<p class="body">' + esc(fill(T.appBody, vars)) + '</p>' + wantHtml(T, vars) +
+        '<a class="gk-full" href="gaimen/' + esc(lang) + '/">' + esc(T.factsH) + '</a>'
+    };
+  }
+
   function page(T, sources, lang) {
     var C = window.DRAPAS_COPY || {}, site = window.SITE || {};
-    var vars = { langName: T.langName, total: C.FACTS && C.FACTS.total };
+    var vars = textVars(T);
     var privacy = (site.legal && site.legal.privacy && site.legal.privacy.href) || "";
     var copyright = (C.lp && C.lp.foot && C.lp.foot.copyright) || "";
     var from = "?from=" + encodeURIComponent("/drapas/gaimen/" + lang + "/");
@@ -134,13 +165,12 @@
     var labels = { ios: T.storeIos, android: T.storeAndroid };
 
     var h = '<header class="gk-bar" data-sec="bar"><div class="wrap gk-col"><span class="logo gk-logo">Drive Able Passport</span>' +
-      '<nav class="gk-langs" aria-label="' + esc(T.langNav) + '"><ul>' + LANGS.map(function (l) {
+      '<nav class="gk-langs" aria-label="' + esc(T.langNav) + '"><ul><li><a href="../../index.html?quiz=ja" lang="ja" hreflang="ja">日本語</a></li>' + LANGS.map(function (l) {
         return '<li><a href="../' + l.id + '/" lang="' + l.html + '" hreflang="' + l.html + '"' + (l.id === lang ? ' aria-current="page"' : "") + '>' + esc(l.name) + '</a></li>';
       }).join("") + '</ul></nav></div></header>';
 
     h += '<main><section class="stripes gk-top" data-sec="top"><div class="wrap gk-col">' +
-      '<p class="lead body">' + esc(T.lead) + '</p><h1 class="h-hero">' + esc(T.h1) + '</h1><p class="gk-sub body">' + esc(T.sub) + '</p>' +
-      '<div class="gk-quiz"></div><p class="vh gk-status" role="status"></p></div></section>';
+      headHtml(T) + QUIZ_HTML + '</div></section>';
 
     h += '<section class="gk-facts" data-sec="facts"><div class="wrap gk-col"><h2 class="h-sec">' + esc(T.factsH) + '</h2>' +
       '<ul class="gk-list">' + (T.facts || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' +
@@ -150,9 +180,7 @@
       '<p class="body">' + esc(fill(T.appBody, vars)) + '</p><p class="gk-stores">' + stores.map(function (s) {
         return external(s.href + from, labels[s.id] || "", "btn ink", T.newTab, ' data-store="' + esc(s.id) + '"');
       }).join("") + '</p>' +
-      '<h3 class="h-card">' + esc(fill(T.wantH, vars)) + '</h3><p class="body">' + esc(fill(T.wantBody, vars)) + '</p>' +
-      '<div class="gk-want-box"><button type="button" class="gk-btn gk-want">' + esc(fill(T.wantBtn, vars)) + '</button></div>' +
-      '<p class="gk-thanks body" role="status"></p></div></div></section></main>';
+      wantHtml(T, vars) + '</div></div></section></main>';
 
     h += '<footer class="foot" data-sec="foot"><div class="wrap gk-col"><p>Drive Able Passport</p>' +
       '<p><a class="foot-link" href="' + esc((document.body.getAttribute("data-root") || "") + "../index.html?lang=en") + '">' + esc(copyright) + '</a></p>' +
@@ -176,26 +204,34 @@
     opts = opts || {};
     var prerender = opts.prerender === true || (!given && /jsdom/i.test((window.navigator && window.navigator.userAgent) || ""));
     var lang = document.body.getAttribute("data-lang");
-    var src = window.GAIMEN_COPY[lang];
-    var T = { id: lang }, k;
-    for (k in src) if (Object.prototype.hasOwnProperty.call(src, k)) T[k] = src[k];
+    var T = textFor(lang);
 
     app.innerHTML = page(T, window.GAIMEN_COPY.sources, lang);
-    var quiz = app.querySelector(".gk-quiz");
-    var status = app.querySelector(".gk-status");
 
     if (prerender) {
-      quiz.innerHTML = questionHtml(T, items()[0], 1, true);
+      app.querySelector(".gk-quiz").innerHTML = questionHtml(T, items()[0], 1, true);
       return;
     }
 
+    var given2 = { lang: lang, origin: "page" }, key;
+    for (key in opts) if (Object.prototype.hasOwnProperty.call(opts, key)) given2[key] = opts[key];
+    mount(app, given2);
+  }
+
+  // root の中の .gk-quiz・.gk-status・.gk-want-box・.gk-thanks を使って、練習を動かす
+  function mount(app, opts) {
+    var lang = opts.lang, origin = opts.origin === "lp" ? "lp" : "page";
+    var T = textFor(lang);
+    var quiz = app.querySelector(".gk-quiz");
+    var status = app.querySelector(".gk-status");
+    var dead = false; // destroy の後は何も書かない
     var rand = opts.rand || Math.random;
     var storage = opts.storage;
     if (!("storage" in opts)) { try { storage = window.localStorage; } catch (e) { storage = null; } }
     var store = makeStore(storage);
     var send = opts.fetch;
     if (!("fetch" in opts)) send = typeof window.fetch === "function" ? function (u, o) { return window.fetch(u, o); } : null;
-    var sig = makeSignals({ store: store, lang: lang, send: send, host: opts.host != null ? opts.host : window.location.hostname });
+    var sig = makeSignals({ store: store, lang: lang, origin: origin, send: send, host: opts.host != null ? opts.host : window.location.hostname });
     var state = loadState(store, rand);
     var frozen = false; // 保存の側がより新しい問題の版になった時は、もう書かない
 
@@ -208,7 +244,7 @@
       state = s;
       return true;
     }
-    function keep() { if (!frozen) saveState(store, state); }
+    function keep() { if (!frozen && !dead) saveState(store, state); }
 
     function showQuestion(moved) {
       if (moved) takeNewer(); // 最初の描画は読んだ直後（使えない保存は今までどおり作り直す）
@@ -219,7 +255,7 @@
       status.textContent = "";
       var buttons = quiz.querySelectorAll("button.ans"), answered = false, i;
       function pick(btn) {
-        if (answered) return;
+        if (answered || dead) return;
         // 古い画面で答えた時は数えず、保存の続きを出し直す
         if (takeNewer()) { showQuestion(true); return; }
         answered = true;
@@ -260,8 +296,8 @@
       quiz.insertAdjacentHTML("beforeend", h + "</div>");
       status.textContent = score ? verdict + " " + score : verdict;
       var next = quiz.querySelector(".gk-next"), again = quiz.querySelector(".gk-again");
-      if (next) next.addEventListener("click", function () { showQuestion(true); });
-      if (again) again.addEventListener("click", function () { sig.fire("again"); showQuestion(true); });
+      if (next) next.addEventListener("click", function () { if (!dead) showQuestion(true); });
+      if (again) again.addEventListener("click", function () { if (dead) return; sig.fire("again"); showQuestion(true); });
       quiz.querySelector(".result").focus({ preventScroll: true });
     }
 
@@ -273,6 +309,7 @@
     }
     // 押してボタンが消える時は、焦点をお礼の文に移す（開き直しの時は移さない）
     function pressed() {
+      if (dead) return;
       sig.want();
       thanks();
       var el = app.querySelector(".gk-thanks");
@@ -283,15 +320,20 @@
     else box.querySelector("button").addEventListener("click", pressed);
 
     // 「戻る」でページがそのまま戻った時は、保存を読み直して描き直す
-    window.addEventListener("pageshow", function (e) {
+    function onShow(e) {
       if (!e.persisted) return;
       takeNewer();
       if (!frozen) state = loadState(store, rand);
       showQuestion(false);
-    });
+    }
+    window.addEventListener("pageshow", onShow);
 
     showQuestion(false);
+    // LP に練習が出た合図。始めた端末（練習ページを含む）には送らない
+    if (origin === "lp" && !sig.has("start")) sig.fire("view");
+
+    return { destroy: function () { dead = true; window.removeEventListener("pageshow", onShow); } };
   }
 
-  window.GAIMEN = { render: render, _t: { newDeck: newDeck, loadState: loadState, saveState: saveState, currentRound: currentRound, onAnswer: onAnswer, signalUrl: signalUrl } };
+  window.GAIMEN = { render: render, mount: mount, coreHtml: coreHtml, _t: { newDeck: newDeck, loadState: loadState, saveState: saveState, currentRound: currentRound, onAnswer: onAnswer, signalUrl: signalUrl } };
 })();
